@@ -1352,8 +1352,9 @@ export function ClmProvider({ children }: { children: React.ReactNode }) {
     const now = new Date().toISOString();
     const staffId = `cb-custom-${Date.now().toString().slice(-6)}`;
     const codeNum = String(users.length + 10).padStart(3, '0');
-    const isUnassigned = payload.assignedRole === 'unassigned';
-    const baseRole: UserRole = isUnassigned ? 'creator' : payload.assignedRole;
+    const assignedRole = payload.assignedRole;
+    const isUnassigned = assignedRole === 'unassigned';
+    const baseRole: UserRole = assignedRole === 'unassigned' ? 'creator' : assignedRole;
     const prefix = payload.degreeId === 'td-ts' ? 'TS. ' : payload.degreeId === 'td-ths' ? 'ThS. ' : '';
     const displayName = cleanName.startsWith('TS.') || cleanName.startsWith('ThS.') || cleanName.startsWith('PGS.')
       ? cleanName
