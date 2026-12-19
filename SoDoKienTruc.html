@@ -1,0 +1,1284 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SoDoKienTruc — Kiến trúc &amp; Luồng xử lý CLM-UED</title>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #f5f6f8;
+      --surface: #ffffff;
+      --surface-2: #f1f4f9;
+      --surface-3: #e7ecf4;
+      --ink: #1e293b;
+      --ink-2: #334155;
+      --muted: #64748b;
+      --border: #dbe3ee;
+      --border-strong: #b9c7da;
+      --primary: #1e3a8a;
+      --primary-2: #2563eb;
+      --primary-soft: rgba(37, 99, 235, 0.08);
+      --accent: #bf4520;
+      --accent-soft: rgba(191, 69, 32, 0.09);
+      --emerald: #047857;
+      --emerald-soft: rgba(4, 120, 87, 0.09);
+      --amber: #b45309;
+      --amber-soft: rgba(180, 83, 9, 0.09);
+      --violet: #6d28d9;
+      --violet-soft: rgba(109, 40, 217, 0.09);
+
+      --card-shadow: 0 4px 12px -4px rgba(15, 23, 42, 0.09);
+      --zone-shadow: 0 10px 26px -14px rgba(15, 23, 42, 0.14);
+
+      --font-sans: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+      --font-mono: 'Geist Mono', ui-monospace, Menlo, monospace;
+    }
+
+    html.dark {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #162033;
+      --surface-3: #1e293b;
+      --ink: #f8fafc;
+      --ink-2: #cbd5e1;
+      --muted: #94a3b8;
+      --border: #253349;
+      --border-strong: #374a68;
+      --primary: #60a5fa;
+      --primary-2: #3b82f6;
+      --primary-soft: rgba(59, 130, 246, 0.14);
+      --accent: #fb923c;
+      --accent-soft: rgba(251, 146, 60, 0.14);
+      --emerald: #34d399;
+      --emerald-soft: rgba(52, 211, 153, 0.14);
+      --amber: #fbbf24;
+      --amber-soft: rgba(251, 191, 36, 0.14);
+      --violet: #a78bfa;
+      --violet-soft: rgba(167, 139, 250, 0.14);
+
+      --card-shadow: 0 6px 16px -6px rgba(0, 0, 0, 0.45);
+      --zone-shadow: 0 14px 30px -12px rgba(0, 0, 0, 0.55);
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    code, .mono { font-family: var(--font-mono); }
+
+    /* ── Topbar ─────────────────────────────────────────────────────── */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: color-mix(in srgb, var(--surface) 92%, transparent);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 1460px;
+      margin: 0 auto;
+      padding: 0.7rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .brand { display: flex; align-items: center; gap: 0.75rem; }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, var(--primary), var(--primary-2));
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 0.74rem;
+    }
+
+    .brand-title { font-size: 0.94rem; font-weight: 700; letter-spacing: -0.01em; }
+    .brand-sub { font-size: 0.72rem; color: var(--muted); font-family: var(--font-mono); }
+
+    .nav-tabs {
+      display: flex;
+      gap: 0.3rem;
+      background: var(--surface-2);
+      padding: 0.25rem;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .nav-tab {
+      border: none;
+      background: transparent;
+      color: var(--ink-2);
+      font-family: var(--font-sans);
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 0.45rem 0.9rem;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .nav-tab:hover { color: var(--ink); background: color-mix(in srgb, var(--surface) 65%, transparent); }
+    .nav-tab.active {
+      background: var(--surface);
+      color: var(--primary);
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.10);
+    }
+
+    .topbar-actions { display: flex; align-items: center; gap: 0.5rem; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.42rem 0.78rem;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink-2);
+      font-family: var(--font-sans);
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .btn:hover { border-color: var(--primary); color: var(--primary); }
+    .btn.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+
+    /* ── Main Layout ────────────────────────────────────────────────── */
+    .page { max-width: 1460px; margin: 0 auto; padding: 1.35rem 1.5rem; }
+
+    .hero {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 1.25rem;
+      margin-bottom: 1.1rem;
+      flex-wrap: wrap;
+    }
+
+    .hero-eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--primary);
+      font-weight: 600;
+      margin-bottom: 0.25rem;
+    }
+
+    .hero h1 {
+      font-size: clamp(1.4rem, 1.8vw + 0.85rem, 1.95rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+      color: var(--ink);
+    }
+
+    .hero p {
+      margin-top: 0.3rem;
+      font-size: 0.86rem;
+      color: var(--muted);
+      max-width: 78ch;
+    }
+
+    .kpi-strip { display: flex; gap: 0.55rem; flex-wrap: wrap; }
+    .kpi-pill {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.4rem 0.72rem;
+      font-size: 0.74rem;
+    }
+    .kpi-pill strong {
+      font-family: var(--font-mono);
+      color: var(--primary);
+      font-size: 0.84rem;
+      margin-right: 0.25rem;
+    }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* ── Toolbar ────────────────────────────────────────────────────── */
+    .toolbar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.75rem 1rem;
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.85rem;
+      flex-wrap: wrap;
+    }
+
+    .toolbar-group { display: flex; align-items: center; gap: 0.45rem; flex-wrap: wrap; }
+    .toolbar-label {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-right: 0.2rem;
+    }
+
+    .filter-pill {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--ink-2);
+      font-family: var(--font-sans);
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 0.32rem 0.7rem;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+    .filter-pill .dot { width: 7px; height: 7px; border-radius: 50%; }
+    .filter-pill:hover { border-color: var(--primary); }
+    .filter-pill.active { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+
+    /* ── Horizontal Left-to-Right Architecture Canvas ───────────────── */
+    .arch-canvas-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.35rem 1.25rem 1.25rem;
+      overflow-x: auto;
+      background-image: radial-gradient(color-mix(in srgb, var(--ink) 7%, transparent) 1px, transparent 1px);
+      background-size: 20px 20px;
+      margin-bottom: 1rem;
+    }
+
+    .arch-board {
+      position: relative;
+      min-width: 1180px;
+      display: grid;
+      grid-template-columns: 220px 1fr 1fr 270px;
+      gap: 78px;
+      align-items: stretch;
+    }
+
+    /* SVG connector overlay behind cards, above zones */
+    .arch-svg-layer {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 2;
+      overflow: visible;
+    }
+
+    .arch-label-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 4;
+    }
+
+    .conn-pill {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 4px;
+      padding: 0.12rem 0.42rem;
+      font-family: var(--font-mono);
+      font-size: 0.63rem;
+      font-weight: 600;
+      color: var(--ink-2);
+      white-space: nowrap;
+      box-shadow: 0 2px 5px rgba(15, 23, 42, 0.06);
+      transition: opacity 0.2s ease;
+    }
+    .conn-pill.blue { color: var(--primary-2); border-color: color-mix(in srgb, var(--primary-2) 45%, var(--border)); }
+    .conn-pill.accent { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 45%, var(--border)); }
+    .conn-pill.green { color: var(--emerald); border-color: color-mix(in srgb, var(--emerald) 45%, var(--border)); }
+    .conn-pill.amber { color: var(--amber); border-color: color-mix(in srgb, var(--amber) 45%, var(--border)); }
+    .conn-pill.dimmed { opacity: 0.18; }
+
+    /* Column Zone */
+    .col-zone {
+      position: relative;
+      z-index: 1;
+      background: color-mix(in srgb, var(--surface-2) 72%, var(--surface));
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      padding: 0.85rem 0.8rem 0.9rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      box-shadow: var(--zone-shadow);
+    }
+
+    /* Tactile 3D lift effect when enabled */
+    .arch-board.depth-3d .col-zone {
+      border-bottom: 5px solid var(--border-strong);
+      border-right: 3px solid var(--border-strong);
+    }
+
+    .col-head {
+      padding-bottom: 0.55rem;
+      border-bottom: 1px dashed var(--border-strong);
+    }
+
+    .col-step {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 0.62rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 0.14rem 0.42rem;
+      border-radius: 4px;
+      margin-bottom: 0.3rem;
+    }
+
+    .zone-1 .col-step { background: var(--violet-soft); color: var(--violet); }
+    .zone-2 .col-step { background: var(--primary-soft); color: var(--primary-2); }
+    .zone-3 .col-step { background: var(--accent-soft); color: var(--accent); }
+    .zone-4 .col-step { background: var(--emerald-soft); color: var(--emerald); }
+
+    .col-title { font-size: 0.86rem; font-weight: 700; color: var(--ink); line-height: 1.25; }
+    .col-sub { font-family: var(--font-mono); font-size: 0.66rem; color: var(--muted); margin-top: 0.15rem; }
+
+    .col-cards {
+      display: flex;
+      flex-direction: column;
+      gap: 0.72rem;
+      flex: 1;
+      justify-content: space-around;
+    }
+
+    /* Module Card */
+    .mod-card {
+      position: relative;
+      z-index: 3;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 9px;
+      padding: 0.68rem 0.75rem;
+      cursor: pointer;
+      text-align: left;
+      width: 100%;
+      color: inherit;
+      font-family: inherit;
+      box-shadow: var(--card-shadow);
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease, opacity 0.2s ease;
+    }
+
+    .arch-board.depth-3d .mod-card {
+      border-bottom: 4px solid var(--border-strong);
+      border-right: 2px solid var(--border-strong);
+    }
+
+    .mod-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--primary-2);
+    }
+
+    .mod-card.selected {
+      border-color: var(--primary-2);
+      box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary-2) 25%, transparent), var(--card-shadow);
+    }
+
+    .mod-card.focal {
+      border-color: var(--accent);
+      background: color-mix(in srgb, var(--accent-soft) 50%, var(--surface));
+    }
+
+    .arch-board.depth-3d .mod-card.focal {
+      border-bottom-color: var(--accent);
+    }
+
+    .mod-card.focal.selected {
+      box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 30%, transparent), var(--card-shadow);
+    }
+
+    .mod-card.dimmed { opacity: 0.22; }
+    .mod-card.highlighted { border-color: var(--primary-2); }
+
+    .mod-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.35rem;
+      margin-bottom: 0.3rem;
+    }
+
+    .mod-tag {
+      font-family: var(--font-mono);
+      font-size: 0.6rem;
+      font-weight: 700;
+      padding: 0.1rem 0.38rem;
+      border-radius: 4px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-2);
+      color: var(--ink-2);
+      letter-spacing: 0.04em;
+    }
+    .mod-card.focal .mod-tag { border-color: var(--accent); color: var(--accent); background: var(--surface); }
+
+    .mod-team-badge { font-family: var(--font-mono); font-size: 0.6rem; font-weight: 600; color: var(--muted); }
+    .mod-title { font-size: 0.81rem; font-weight: 700; color: var(--ink); margin-bottom: 0.18rem; line-height: 1.3; }
+    .mod-sub { font-size: 0.71rem; color: var(--muted); line-height: 1.38; }
+
+    .mod-fns { display: flex; flex-wrap: wrap; gap: 0.22rem; margin-top: 0.42rem; }
+    .fn-chip {
+      font-family: var(--font-mono);
+      font-size: 0.59rem;
+      font-weight: 600;
+      padding: 0.06rem 0.32rem;
+      border-radius: 4px;
+      background: var(--primary-soft);
+      color: var(--primary-2);
+    }
+    .mod-card.focal .fn-chip { background: var(--accent-soft); color: var(--accent); }
+
+    /* Legend strip inside canvas */
+    .canvas-legend {
+      margin-top: 1rem;
+      padding-top: 0.75rem;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 1.25rem;
+      font-size: 0.74rem;
+      color: var(--muted);
+    }
+    .leg-item { display: inline-flex; align-items: center; gap: 0.4rem; }
+    .leg-line { width: 22px; height: 2px; border-radius: 2px; display: inline-block; }
+    .leg-box { width: 14px; height: 10px; border-radius: 3px; display: inline-block; }
+
+    /* ── Bottom Inspector Bar (Full Width, 3 clean columns) ─────────── */
+    .inspector-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.1rem 1.25rem;
+      box-shadow: var(--card-shadow);
+      display: grid;
+      grid-template-columns: 1.1fr 0.95fr 1.2fr;
+      gap: 1.25rem;
+    }
+
+    @media (max-width: 980px) {
+      .inspector-bar { grid-template-columns: 1fr; }
+    }
+
+    .inspector-eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--accent);
+      font-weight: 700;
+      margin-bottom: 0.25rem;
+    }
+
+    .inspector-bar h2 { font-size: 1.02rem; font-weight: 700; color: var(--ink); margin-bottom: 0.35rem; }
+    .inspector-desc { font-size: 0.8rem; color: var(--ink-2); line-height: 1.5; margin-bottom: 0.65rem; }
+
+    .owner-box {
+      background: var(--primary-soft);
+      border: 1px solid color-mix(in srgb, var(--primary-2) 26%, transparent);
+      border-radius: 7px;
+      padding: 0.55rem 0.75rem;
+      font-size: 0.76rem;
+      color: var(--ink);
+    }
+    .owner-box strong { color: var(--primary); }
+
+    .ins-col h4 {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-bottom: 0.45rem;
+    }
+
+    .ins-tags { display: flex; flex-wrap: wrap; gap: 0.32rem; }
+    .ins-tag {
+      font-family: var(--font-mono);
+      font-size: 0.69rem;
+      padding: 0.2rem 0.48rem;
+      border-radius: 5px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--ink-2);
+    }
+
+    .ins-list { list-style: none; font-size: 0.78rem; color: var(--ink-2); }
+    .ins-list li { position: relative; padding-left: 0.95rem; margin-bottom: 0.32rem; line-height: 1.45; }
+    .ins-list li::before { content: "▸"; position: absolute; left: 0; color: var(--primary-2); font-size: 0.75rem; }
+
+    /* ── Tab 2: Process Flows ───────────────────────────────────────── */
+    .card-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.2rem;
+      margin-bottom: 1.15rem;
+    }
+    .panel-head { margin-bottom: 0.85rem; }
+    .panel-head h2 { font-size: 1.02rem; font-weight: 700; }
+    .panel-head p { font-size: 0.81rem; color: var(--muted); margin-top: 0.2rem; }
+
+    .state-pills { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 0.85rem; }
+    .state-pill {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--ink-2);
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 0.34rem 0.68rem;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .state-pill:hover, .state-pill.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+
+    .state-detail-banner {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--primary);
+      border-radius: 8px;
+      padding: 0.72rem 0.95rem;
+      margin-bottom: 0.95rem;
+      font-size: 0.81rem;
+      color: var(--ink-2);
+    }
+
+    .svg-scroll { width: 100%; overflow-x: auto; padding-bottom: 0.4rem; }
+    .svg-scroll svg { display: block; width: 100%; height: auto; }
+
+    /* ── Tab 3: Team Assignment & 12-Week Plan ──────────────────────── */
+    .squad-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.15rem;
+    }
+
+    .squad-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--primary);
+      border-radius: 12px;
+      padding: 1.05rem;
+      box-shadow: var(--card-shadow);
+    }
+    .squad-card.coral { border-top-color: var(--accent); }
+    .squad-card.emerald { border-top-color: var(--emerald); }
+    .squad-card.amber { border-top-color: var(--amber); }
+
+    .squad-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.45rem; gap: 0.5rem; }
+    .squad-head h3 { font-size: 0.9rem; font-weight: 700; }
+    .squad-badge {
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      font-weight: 700;
+      padding: 0.14rem 0.44rem;
+      border-radius: 5px;
+      background: var(--surface-2);
+      color: var(--ink-2);
+      white-space: nowrap;
+    }
+    .squad-card p { font-size: 0.77rem; color: var(--muted); margin-bottom: 0.65rem; }
+
+    .two-col-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.15rem;
+    }
+    @media (max-width: 980px) { .two-col-grid { grid-template-columns: 1fr; } }
+
+    .data-table-wrap { overflow-x: auto; }
+    table.clean-table { width: 100%; border-collapse: collapse; font-size: 0.78rem; }
+    table.clean-table th, table.clean-table td {
+      text-align: left;
+      padding: 0.52rem 0.68rem;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    table.clean-table th {
+      font-family: var(--font-mono);
+      font-size: 0.69rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      background: var(--surface-2);
+    }
+    .chk-center { text-align: center !important; font-family: var(--font-mono); font-weight: 700; }
+    .perm-yes { color: var(--emerald); }
+    .perm-cond { color: var(--amber); }
+    .perm-no { color: var(--muted); opacity: 0.5; }
+    .q-row.checked td { opacity: 0.55; text-decoration: line-through; }
+    .prio-a, .prio-b { font-family: var(--font-mono); font-size: 0.67rem; font-weight: 700; padding: 0.12rem 0.4rem; border-radius: 4px; }
+    .prio-a { background: var(--accent-soft); color: var(--accent); }
+    .prio-b { background: var(--primary-soft); color: var(--primary-2); }
+
+    .footer {
+      max-width: 1460px;
+      margin: 0 auto;
+      padding: 0.75rem 1.5rem 1.75rem;
+      font-family: var(--font-mono);
+      font-size: 0.71rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    @media print {
+      .topbar, .toolbar, .topbar-actions { display: none !important; }
+      .tab-panel { display: block !important; page-break-after: always; }
+      body { background: #fff; color: #000; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark">CLM</div>
+        <div>
+          <div class="brand-title">SoDoKienTruc · CLM-UED</div>
+          <div class="brand-sub">Trường ĐH Sư phạm – ĐH Đà Nẵng · 5 Vai trò · F01–F11 · 12 Tuần</div>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" role="tablist" aria-label="Chuyển đổi góc nhìn hệ thống">
+        <button class="nav-tab active" data-tab="tab-arch" role="tab" aria-selected="true">1. Kiến trúc 3 Khối (PHP LMS ↔ CLM ↔ HEMIS)</button>
+        <button class="nav-tab" data-tab="tab-flow" role="tab" aria-selected="false">2. Luồng Hoạt động Chi tiết (Khóa Role &amp; Vắng BGH)</button>
+        <button class="nav-tab" data-tab="tab-team" role="tab" aria-selected="false">3. Phân công Team &amp; Kế hoạch</button>
+      </nav>
+
+      <div class="topbar-actions">
+        <button class="btn" id="btn-theme" type="button">Giao diện Tối</button>
+        <button class="btn" id="btn-print" type="button">In / Xuất PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="page">
+    <section class="hero">
+      <div>
+        <div class="hero-eyebrow">KIẾN TRÚC LIÊN THÔNG PHP LMS &amp; KHO NHÂN SỰ ĐỘC LẬP CHUẨN BỘ GD&amp;ĐT (HEMIS V2.0)</div>
+        <h1>Hệ thống Quản lý Vòng đời Hợp đồng Động (CLM-UED)</h1>
+        <p>
+          Thiết kế mới theo yêu cầu của Cô hướng dẫn: Cổng LMS Trường (PHP 8) nhúng cục Quản lý Hợp đồng trỏ SSO sang CLM-UED; Admin (Cô) nắm giữ Kho Nhân sự Độc lập (tự sinh / xóa sạch / nạp thật / đổi URL đơn vị khác), phân bổ &amp; khóa cứng vai trò, điều phối quy tắc vắng mặt Hiệu trưởng – Phó Hiệu trưởng và đồng bộ chuẩn API HEMIS V2.0.
+        </p>
+      </div>
+      <div class="kpi-strip">
+        <div class="kpi-pill"><strong>PHP 8</strong>Cổng LMS SSO</div>
+        <div class="kpi-pill"><strong>Role Lock</strong>Khóa cứng vai trò</div>
+        <div class="kpi-pill"><strong>HEMIS V2</strong>token · db3 · db16</div>
+        <div class="kpi-pill"><strong>Độc lập</strong>Kho HR tách rời</div>
+      </div>
+    </section>
+
+    <!-- =================================================================
+         TAB 1: 3-BLOCK HEMIS & PHP LMS ARCHITECTURE
+         ================================================================= -->
+    <section id="tab-arch" class="tab-panel active">
+      <div class="card-panel">
+        <div class="panel-head">
+          <h2>Kiến trúc 3 Khối Độc lập: Cổng LMS Trường (PHP 8) ↔ Web CLM-UED ↔ Kho Nhân sự HEMIS V2.0</h2>
+          <p>Kho Nhân sự được tách riêng hoàn toàn khỏi mã nguồn CLM-UED để Cô (Admin) có thể xóa dữ liệu tự sinh, nạp JSON nhân sự thật hoặc trỏ sang kho dữ liệu của đơn vị khác qua <code>HR_SOURCE_URL</code>.</p>
+        </div>
+
+        <div class="svg-scroll">
+          <svg viewBox="0 0 1260 520" style="min-width: 1080px" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Kiến trúc 3 khối tích hợp PHP LMS, CLM-UED và Kho HEMIS">
+            <defs>
+              <marker id="h-blue"  markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#2563eb"/></marker>
+              <marker id="h-coral" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#bf4520"/></marker>
+              <marker id="h-green" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#047857"/></marker>
+              <marker id="h-slate" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#475569"/></marker>
+            </defs>
+
+            <rect x="0" y="0" width="1260" height="520" rx="10" fill="#f8fafc"/>
+
+            <rect x="20" y="20" width="290" height="440" rx="10" fill="#eef2ff" stroke="#a5b4fc" stroke-width="1.2"/>
+            <text x="165" y="46" text-anchor="middle" font-size="11" font-weight="700" font-family="'Geist Mono', monospace" fill="#3730a3">KHỐI 1 · CỔNG LMS TRƯỜNG (PHP)</text>
+
+            <rect x="390" y="20" width="460" height="440" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>
+            <text x="620" y="46" text-anchor="middle" font-size="11" font-weight="700" font-family="'Geist Mono', monospace" fill="#bf4520">KHỐI 2 · HỆ THỐNG CLM-UED (REACT + EXPRESS)</text>
+
+            <rect x="930" y="20" width="310" height="440" rx="10" fill="#ecfdf5" stroke="#6ee7b7" stroke-width="1.2"/>
+            <text x="1085" y="46" text-anchor="middle" font-size="11" font-weight="700" font-family="'Geist Mono', monospace" fill="#047857">KHỐI 3 · KHO DỮ LIỆU ĐỘC LẬP (HEMIS)</text>
+
+            <line x1="290" y1="130" x2="416" y2="130" stroke="#2563eb" stroke-width="2" marker-end="url(#h-blue)"/>
+            <rect x="304" y="106" width="98" height="16" rx="4" fill="#f8fafc"/>
+            <text x="353" y="117" text-anchor="middle" font-size="8.5" font-weight="700" font-family="'Geist Mono', monospace" fill="#2563eb">SSO REDIRECT</text>
+
+            <line x1="416" y1="316" x2="290" y2="316" stroke="#475569" stroke-width="1.6" stroke-dasharray="4,3" marker-end="url(#h-slate)"/>
+            <rect x="302" y="292" width="102" height="16" rx="4" fill="#f8fafc"/>
+            <text x="353" y="303" text-anchor="middle" font-size="8.5" font-weight="600" font-family="'Geist Mono', monospace" fill="#475569">TRẠNG THÁI HĐ</text>
+
+            <path d="M 824,224 H 880 Q 888,224 888,216 V 136 Q 888,128 896,128 H 950" fill="none" stroke="#047857" stroke-width="1.8" marker-end="url(#h-green)"/>
+            <rect x="838" y="156" width="100" height="16" rx="4" fill="#f8fafc"/>
+            <text x="888" y="167" text-anchor="middle" font-size="8.5" font-weight="700" font-family="'Geist Mono', monospace" fill="#047857">1. /connect/token</text>
+
+            <line x1="824" y1="252" x2="950" y2="252" stroke="#047857" stroke-width="1.8" marker-end="url(#h-green)"/>
+            <rect x="830" y="228" width="116" height="16" rx="4" fill="#f8fafc"/>
+            <text x="888" y="239" text-anchor="middle" font-size="8.5" font-weight="700" font-family="'Geist Mono', monospace" fill="#047857">2. getDanhMucHEMIS</text>
+
+            <line x1="824" y1="302" x2="950" y2="302" stroke="#bf4520" stroke-width="2" marker-end="url(#h-coral)"/>
+            <rect x="836" y="278" width="104" height="16" rx="4" fill="#f8fafc"/>
+            <text x="888" y="289" text-anchor="middle" font-size="8.5" font-weight="700" font-family="'Geist Mono', monospace" fill="#bf4520">3. POST /db3/{Id}</text>
+
+            <path d="M 824,322 H 880 Q 888,322 888,330 V 388 Q 888,396 896,396 H 950" fill="none" stroke="#bf4520" stroke-width="1.8" stroke-dasharray="4,3" marker-end="url(#h-coral)"/>
+            <rect x="830" y="352" width="116" height="16" rx="4" fill="#f8fafc"/>
+            <text x="888" y="363" text-anchor="middle" font-size="8.5" font-weight="700" font-family="'Geist Mono', monospace" fill="#bf4520">4. db16 XML Ký số</text>
+
+            <rect x="40" y="76" width="250" height="110" rx="8" fill="#ffffff" stroke="#4338ca" stroke-width="1.6"/>
+            <text x="165" y="104" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f172a">Web LMS Trường (PHP 8)</text>
+            <text x="165" y="124" text-anchor="middle" font-size="10" font-family="'Geist Mono', monospace" fill="#475569">index.php · sso_redirect.php</text>
+            <text x="165" y="142" text-anchor="middle" font-size="10" fill="#3730a3">• Đăng nhập Giảng viên / Admin</text>
+            <text x="165" y="160" text-anchor="middle" font-size="10" fill="#3730a3">• Khối "Quản lý Hợp đồng CLM"</text>
+
+            <rect x="40" y="246" width="250" height="140" rx="8" fill="#ffffff" stroke="#6366f1" stroke-width="1.4"/>
+            <text x="165" y="274" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">API Bridge PHP ↔ CLM</text>
+            <text x="165" y="294" text-anchor="middle" font-size="9.5" font-family="'Geist Mono', monospace" fill="#475569">api_client.php (cURL)</text>
+            <text x="165" y="314" text-anchor="middle" font-size="10" fill="#475569">Nhận danh sách HĐ liên quan</text>
+            <text x="165" y="332" text-anchor="middle" font-size="10" fill="#475569">tới Giảng viên &amp; thông báo</text>
+            <text x="165" y="350" text-anchor="middle" font-size="10" fill="#475569">ngay trên trang chủ LMS PHP.</text>
+
+            <rect x="416" y="76" width="408" height="106" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.6"/>
+            <text x="620" y="102" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1e3a8a">Frontend SPA Động (React 19 + TS)</text>
+            <text x="620" y="122" text-anchor="middle" font-size="10" fill="#334155">• Nhận SSO Token → Tự khóa cứng đúng 1 vai trò Admin đã gán</text>
+            <text x="620" y="140" text-anchor="middle" font-size="10" fill="#334155">• Admin (Cô) phân vai trò từ Kho HR, thêm/sửa mẫu, bật vắng mặt BGH</text>
+            <text x="620" y="158" text-anchor="middle" font-size="10" fill="#334155">• Cổng Đối tác OTP, Xem trước PDF A4, Split Diff ngoại lệ</text>
+
+            <rect x="416" y="204" width="408" height="126" rx="8" fill="rgba(191,69,32,0.07)" stroke="#bf4520" stroke-width="1.8"/>
+            <text x="620" y="230" text-anchor="middle" font-size="12.5" font-weight="700" fill="#bf4520">CLM Core API Server (Express · :4000)</text>
+            <text x="620" y="250" text-anchor="middle" font-size="10" fill="#1e293b">• RBAC Guard chặn cứng truy cập sai vai trò (403 Forbidden)</text>
+            <text x="620" y="268" text-anchor="middle" font-size="10" fill="#1e293b">• Quy tắc Vắng mặt: Vắng HT → Phó HT ký; Vắng cả 2 → Chờ duyệt</text>
+            <text x="620" y="286" text-anchor="middle" font-size="10" fill="#1e293b">• Cấu hình động URL Kho Nhân sự (HR_SOURCE_URL) + CLM DB JSON</text>
+            <text x="620" y="304" text-anchor="middle" font-size="9.5" font-family="'Geist Mono', monospace" fill="#bf4520">Client OAuth2 + Sync Adapter sang HEMIS</text>
+
+            <rect x="416" y="352" width="408" height="88" rx="8" fill="#f8fafc" stroke="#475569" stroke-width="1.4"/>
+            <text x="620" y="378" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">CLM Persistent Store (server/data/clm-db.json)</text>
+            <text x="620" y="398" text-anchor="middle" font-size="9.5" font-family="'Geist Mono', monospace" fill="#475569">contracts · dynamic_templates · approval_matrix</text>
+            <text x="620" y="416" text-anchor="middle" font-size="9.5" font-family="'Geist Mono', monospace" fill="#475569">role_assignments · leadership_status · audit_logs</text>
+
+            <rect x="950" y="76" width="270" height="104" rx="8" fill="#ffffff" stroke="#047857" stroke-width="1.6"/>
+            <text x="1085" y="102" text-anchor="middle" font-size="12" font-weight="700" fill="#047857">OAuth2 SSO &amp; Danh mục HEMIS</text>
+            <text x="1085" y="122" text-anchor="middle" font-size="9.5" font-family="'Geist Mono', monospace" fill="#334155">POST /connect/token (Bearer)</text>
+            <text x="1085" y="140" text-anchor="middle" font-size="9.5" font-family="'Geist Mono', monospace" fill="#334155">DM_TRINH_DO · DM_CHUC_VU</text>
+            <text x="1085" y="158" text-anchor="middle" font-size="9.5" font-family="'Geist Mono', monospace" fill="#334155">DM_LOAI_HOP_DONG · TRANG_THAI</text>
+
+            <rect x="950" y="200" width="270" height="130" rx="8" fill="#ffffff" stroke="#047857" stroke-width="1.8"/>
+            <text x="1085" y="226" text-anchor="middle" font-size="12" font-weight="700" fill="#047857">Kho Dữ liệu Nhân sự (:4001)</text>
+            <text x="1085" y="246" text-anchor="middle" font-size="9.5" font-family="'Geist Mono', monospace" fill="#334155">_CO_CAU_TO_CHUC · _CANBO_HOSO</text>
+            <text x="1085" y="264" text-anchor="middle" font-size="9.5" font-family="'Geist Mono', monospace" fill="#334155">_CANBO_HOSO_HOPDONG_THINHGIANG</text>
+            <text x="1085" y="284" text-anchor="middle" font-size="10" fill="#0f172a">• Nút Sinh mẫu tự động (Test)</text>
+            <text x="1085" y="302" text-anchor="middle" font-size="10" fill="#dc2626">• Nút Xóa sạch &amp; Import dữ liệu thật</text>
+
+            <rect x="950" y="352" width="270" height="88" rx="8" fill="#ffffff" stroke="#bf4520" stroke-width="1.5"/>
+            <text x="1085" y="378" text-anchor="middle" font-size="12" font-weight="700" fill="#bf4520">Nhật ký Đồng bộ db3 / db16</text>
+            <text x="1085" y="398" text-anchor="middle" font-size="9.5" font-family="'Geist Mono', monospace" fill="#475569">Lưu phiên IdKey &amp; IKS (k1 + k2)</text>
+            <text x="1085" y="416" text-anchor="middle" font-size="9.5" font-family="'Geist Mono', monospace" fill="#475569">XML DuLieuKySo + Signature</text>
+
+            <rect x="20" y="474" width="1220" height="34" rx="6" fill="#fffbeb" stroke="#fde68a"/>
+            <text x="630" y="495" text-anchor="middle" font-size="11" font-weight="600" fill="#92400e">
+              Tính khả chuyển: Khi triển khai cho Trường hoặc đơn vị khác, chỉ cần đổi HR_SOURCE_URL (hoặc Import JSON chuẩn HEMIS vào Kho Khối 3) mà không sửa mã nguồn CLM-UED.
+            </text>
+          </svg>
+        </div>
+      </div>
+
+      <div class="squad-grid">
+        <div class="squad-card">
+          <div class="squad-head">
+            <h3>Khối 1: Cổng LMS Trường (PHP 8)</h3>
+            <span class="squad-badge">php-lms-portal/</span>
+          </div>
+          <p>Mô phỏng Web Quản lý Học tập viết bằng PHP của Trường, nhúng module Quản lý Hợp đồng liên kết 2 chiều với CLM-UED.</p>
+          <ul class="ins-list">
+            <li><code>index.php</code>: Giao diện giảng viên &amp; Admin hiển thị số liệu hợp đồng real-time qua REST API.</li>
+            <li><code>sso_redirect.php</code>: Xin <code>ssoToken</code> từ <code>POST /api/sso/launch-token</code> và chuyển hướng sang Web CLM-UED.</li>
+            <li><code>GET /php-lms</code>: Route mô phỏng trực tiếp để chạy demo ngay mà không bắt buộc cài XAMPP.</li>
+          </ul>
+        </div>
+
+        <div class="squad-card coral">
+          <div class="squad-head">
+            <h3>Khối 2: CLM-UED Động (React + Express :4000)</h3>
+            <span class="squad-badge">server/ + src/</span>
+          </div>
+          <p>Lõi quản trị hợp đồng linh động với cơ chế khóa vai trò chặt chẽ và quy tắc vắng mặt Ban Giám hiệu.</p>
+          <ul class="ins-list">
+            <li><strong>Admin (Cô):</strong> Quản trị kho HR, gán ai là Người tạo / Thẩm định / Người duyệt (không kiêm tạo/duyệt HĐ).</li>
+            <li><strong>Role Lock:</strong> Cán bộ vào từ LMS bị khóa cứng vào đúng 1 vai trò được gán (chặn <code>403</code> cả UI lẫn API).</li>
+            <li><strong>Vắng mặt BGH:</strong> Vắng HT → Phó HT ký thay; vắng cả 2 → giữ <code>Đang chờ phê duyệt</code>.</li>
+          </ul>
+        </div>
+
+        <div class="squad-card emerald">
+          <div class="squad-head">
+            <h3>Khối 3: Kho HR Độc lập Chuẩn HEMIS (:4001)</h3>
+            <span class="squad-badge">external-hr-store/</span>
+          </div>
+          <p>Kho dữ liệu tách biệt hoàn toàn, tuân thủ đúng luồng API quy định trong tài liệu HEMIS V2.0 của Bộ GD&amp;ĐT.</p>
+          <ul class="ins-list">
+            <li><code>POST /connect/token</code> → cấp OAuth2 Bearer Token.</li>
+            <li><code>POST /gwdev/danhmuc/v5/:dm/getDanhMucHEMIS</code> → đồng bộ danh mục dùng chung.</li>
+            <li><code>POST .../db3/:donViId/:idKey</code> &amp; <code>.../db16/:donViId/:iks/:ph</code> (XML <code>DuLieuKySo</code> <code>k1+k2</code>).</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================
+         TAB 2: DETAILED 6-LANE OPERATIONAL SWIMLANE FLOW
+         ================================================================= -->
+    <section id="tab-flow" class="tab-panel">
+      <div class="card-panel">
+        <div class="panel-head">
+          <h2>Sơ đồ Luồng Hoạt động Chi tiết (6 Tầng: Admin &amp; Kho HR → LMS PHP → Người tạo → Đối tác OTP → Thẩm định &amp; Quy tắc Vắng BGH → Đồng bộ HEMIS)</h2>
+          <p>Bấm vào từng bước trạng thái bên dưới để xem chi tiết luồng dữ liệu, cơ chế khóa vai trò và quy tắc ủy quyền khi lãnh đạo vắng mặt.</p>
+        </div>
+
+        <div class="state-pills" id="state-pills">
+          <button class="state-pill active" data-state="s1">1. Kho HR &amp; Phân bổ Role</button>
+          <button class="state-pill" data-state="s2">2. PHP LMS → SSO Khóa Role</button>
+          <button class="state-pill" data-state="s3">3. Tạo HĐ Động &amp; OTP Đối tác</button>
+          <button class="state-pill" data-state="s4">4. Kiểm tra F04 &amp; Thẩm định</button>
+          <button class="state-pill" data-state="s5">5. Duyệt &amp; Quy tắc Vắng mặt BGH</button>
+          <button class="state-pill" data-state="s6">6. Sinh PDF &amp; Đồng bộ HEMIS db3/db16</button>
+        </div>
+
+        <div class="state-detail-banner" id="state-banner">
+          <strong>1. Kho Nhân sự Độc lập &amp; Admin Phân bổ Vai trò:</strong> Cô đăng nhập trực tiếp với vai trò <code>Admin Trường</code>, quản lý kho dữ liệu Giảng viên / Thạc sĩ / Tiến sĩ / Trưởng phòng (có thể dùng dữ liệu tự sinh để test, sau đó xóa sạch và nạp dữ liệu thật hoặc trỏ sang URL kho của đơn vị khác). Cô chọn cán bộ nào làm <code>Người tạo</code>, <code>Thẩm định</code> hay <code>Người duyệt</code>.
+        </div>
+
+        <div class="svg-scroll">
+          <svg viewBox="0 0 1380 712" style="min-width: 1180px" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Sơ đồ luồng hoạt động chi tiết 6 tầng CLM-UED">
+            <defs>
+              <marker id="m-slate"  markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#475569"/></marker>
+              <marker id="m-blue"   markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#2563eb"/></marker>
+              <marker id="m-coral"  markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#bf4520"/></marker>
+              <marker id="m-red"    markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#dc2626"/></marker>
+              <marker id="m-green"  markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#047857"/></marker>
+              <marker id="m-violet" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#6d28d9"/></marker>
+            </defs>
+
+            <rect x="0" y="0" width="1380" height="712" rx="10" fill="#f8fafc"/>
+
+            <rect x="172" y="8"   width="1200" height="104" rx="7" fill="#ffffff" stroke="#dbe3ee"/>
+            <rect x="172" y="120" width="1200" height="100" rx="7" fill="#ffffff" stroke="#dbe3ee"/>
+            <rect x="172" y="228" width="1200" height="104" rx="7" fill="#ffffff" stroke="#dbe3ee"/>
+            <rect x="172" y="340" width="1200" height="100" rx="7" fill="#ffffff" stroke="#dbe3ee"/>
+            <rect x="172" y="448" width="1200" height="128" rx="7" fill="#ffffff" stroke="#dbe3ee"/>
+            <rect x="172" y="584" width="1200" height="120" rx="7" fill="#ffffff" stroke="#dbe3ee"/>
+
+            <rect x="8" y="8" width="156" height="104" rx="7" fill="#f1f5f9" stroke="#cbd5e1"/>
+            <text x="86" y="44" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">1. ADMIN (CÔ)</text>
+            <text x="86" y="62" text-anchor="middle" font-size="10" fill="#475569">Quản trị &amp; Phân bổ</text>
+            <text x="86" y="79" text-anchor="middle" font-size="9" font-family="'Geist Mono', monospace" fill="#1e3a8a">Không tạo / duyệt HĐ</text>
+
+            <rect x="8" y="120" width="156" height="100" rx="7" fill="#eef2ff" stroke="#c7d2fe"/>
+            <text x="86" y="158" text-anchor="middle" font-size="12" font-weight="700" fill="#3730a3">2. CỔNG LMS PHP</text>
+            <text x="86" y="176" text-anchor="middle" font-size="10" fill="#475569">Web Giảng viên Trường</text>
+            <text x="86" y="193" text-anchor="middle" font-size="9" font-family="'Geist Mono', monospace" fill="#4338ca">Click cục CLM → SSO</text>
+
+            <rect x="8" y="228" width="156" height="104" rx="7" fill="#eff6ff" stroke="#bfdbfe"/>
+            <text x="86" y="268" text-anchor="middle" font-size="12" font-weight="700" fill="#1e3a8a">3. NGƯỜI TẠO</text>
+            <text x="86" y="286" text-anchor="middle" font-size="10" fill="#475569">ThS / GV / TP được gán</text>
+            <text x="86" y="303" text-anchor="middle" font-size="9" font-family="'Geist Mono', monospace" fill="#2563eb">Khóa cứng 1 vai trò</text>
+
+            <rect x="8" y="340" width="156" height="100" rx="7" fill="#f5f3ff" stroke="#ddd6fe"/>
+            <text x="86" y="378" text-anchor="middle" font-size="12" font-weight="700" fill="#5b21b6">4. ĐỐI TÁC NGOÀI</text>
+            <text x="86" y="396" text-anchor="middle" font-size="10" fill="#475569">Link Token + OTP 6 số</text>
+            <text x="86" y="413" text-anchor="middle" font-size="9" font-family="'Geist Mono', monospace" fill="#6d28d9">Chỉ sửa trường cấp phép</text>
+
+            <rect x="8" y="448" width="156" height="128" rx="7" fill="#fff7ed" stroke="#fed7aa"/>
+            <text x="86" y="492" text-anchor="middle" font-size="12" font-weight="700" fill="#bf4520">5. THẨM ĐỊNH</text>
+            <text x="86" y="510" text-anchor="middle" font-size="12" font-weight="700" fill="#b45309">&amp; PHÊ DUYỆT</text>
+            <text x="86" y="530" text-anchor="middle" font-size="10" fill="#475569">Thẩm định · HT / Phó HT</text>
+            <text x="86" y="547" text-anchor="middle" font-size="9" font-family="'Geist Mono', monospace" fill="#bf4520">Quy tắc vắng mặt BGH</text>
+
+            <rect x="8" y="584" width="156" height="120" rx="7" fill="#ecfdf5" stroke="#a7f3d0"/>
+            <text x="86" y="628" text-anchor="middle" font-size="12" font-weight="700" fill="#047857">6. HỆ THỐNG CLM</text>
+            <text x="86" y="646" text-anchor="middle" font-size="10" fill="#475569">&amp; Chuẩn API HEMIS</text>
+            <text x="86" y="663" text-anchor="middle" font-size="9" font-family="'Geist Mono', monospace" fill="#047857">token · db3 · db16</text>
+
+            <line x1="348" y1="60" x2="386" y2="60" stroke="#1e3a8a" stroke-width="1.8" marker-end="url(#m-blue)"/>
+            <path d="M 466,94 V 114 Q 466,120 458,120 H 272 Q 264,120 264,126 V 136" fill="none" stroke="#475569" stroke-width="1.4" stroke-dasharray="4,3" marker-end="url(#m-slate)"/>
+            <rect x="308" y="112" width="116" height="15" rx="3" fill="#ffffff"/>
+            <text x="366" y="123" text-anchor="middle" font-size="8.5" font-weight="600" font-family="'Geist Mono', monospace" fill="#475569">GÁN ROLE TỪ KHO HR</text>
+            <path d="M 546,60 H 584" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#m-slate)"/>
+
+            <line x1="348" y1="170" x2="386" y2="170" stroke="#2563eb" stroke-width="1.8" marker-end="url(#m-blue)"/>
+            <path d="M 466,204 V 222 Q 466,228 458,228 H 272 Q 264,228 264,234 V 244" fill="none" stroke="#2563eb" stroke-width="2" marker-end="url(#m-blue)"/>
+            <rect x="306" y="220" width="120" height="15" rx="3" fill="#ffffff"/>
+            <text x="366" y="231" text-anchor="middle" font-size="8.5" font-weight="700" font-family="'Geist Mono', monospace" fill="#2563eb">SSO TOKEN + ROLE LOCK</text>
+
+            <line x1="348" y1="280" x2="386" y2="280" stroke="#2563eb" stroke-width="1.8" marker-end="url(#m-blue)"/>
+            <line x1="466" y1="316" x2="466" y2="354" stroke="#6d28d9" stroke-width="1.8" marker-end="url(#m-violet)"/>
+            <rect x="414" y="328" width="104" height="15" rx="3" fill="#ffffff"/>
+            <text x="466" y="339" text-anchor="middle" font-size="8.5" font-weight="600" font-family="'Geist Mono', monospace" fill="#6d28d9">GỬI LINK + OTP</text>
+
+            <path d="M 546,280 H 592 Q 600,280 600,288 V 606" fill="none" stroke="#475569" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#m-slate)"/>
+            <rect x="550" y="302" width="100" height="14" rx="3" fill="#ffffff"/>
+            <text x="600" y="312" text-anchor="middle" font-size="8.5" font-weight="600" font-family="'Geist Mono', monospace" fill="#475569">NỘP TRỰC TIẾP</text>
+
+            <path d="M 546,390 H 566 Q 574,390 574,398 V 606" fill="none" stroke="#6d28d9" stroke-width="1.8" marker-end="url(#m-violet)"/>
+
+            <path d="M 516,644 H 204 Q 196,644 196,636 V 288 Q 196,280 204,280" fill="none" stroke="#dc2626" stroke-width="1.4" stroke-dasharray="4,3" marker-end="url(#m-red)"/>
+            <rect x="242" y="636" width="128" height="15" rx="3" fill="#ffffff"/>
+            <text x="306" y="647" text-anchor="middle" font-size="8.5" font-weight="600" font-family="'Geist Mono', monospace" fill="#dc2626">LỖI DỮ LIỆU (BÁO SỬA)</text>
+
+            <path d="M 656,644 H 694 Q 702,644 702,636 V 548" fill="none" stroke="#bf4520" stroke-width="2" marker-end="url(#m-coral)"/>
+            <rect x="652" y="576" width="100" height="15" rx="3" fill="#ffffff"/>
+            <text x="702" y="587" text-anchor="middle" font-size="8.5" font-weight="700" font-family="'Geist Mono', monospace" fill="#bf4520">HỢP LỆ (TRÌNH)</text>
+
+            <path d="M 702,468 V 270 Q 702,262 694,262 H 546" fill="none" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#m-red)"/>
+            <rect x="572" y="254" width="108" height="15" rx="3" fill="#ffffff"/>
+            <text x="626" y="265" text-anchor="middle" font-size="8.5" font-weight="600" font-family="'Geist Mono', monospace" fill="#dc2626">TRẢ LẠI (CÓ LÝ DO)</text>
+
+            <line x1="782" y1="508" x2="818" y2="508" stroke="#bf4520" stroke-width="2" marker-end="url(#m-coral)"/>
+            <line x1="990" y1="490" x2="1028" y2="490" stroke="#dc2626" stroke-width="1.6" stroke-dasharray="4,3" marker-end="url(#m-red)"/>
+
+            <path d="M 904,552 V 606" fill="none" stroke="#047857" stroke-width="2" marker-end="url(#m-green)"/>
+            <rect x="852" y="568" width="104" height="15" rx="3" fill="#ffffff"/>
+            <text x="904" y="579" text-anchor="middle" font-size="8.5" font-weight="700" font-family="'Geist Mono', monospace" fill="#047857">DUYỆT / KÝ THAY</text>
+
+            <path d="M 1068,644 H 1126 Q 1134,644 1134,636 V 316" fill="none" stroke="#047857" stroke-width="1.8" marker-end="url(#m-green)"/>
+            <rect x="1084" y="388" width="100" height="15" rx="3" fill="#ffffff"/>
+            <text x="1134" y="399" text-anchor="middle" font-size="8.5" font-weight="600" font-family="'Geist Mono', monospace" fill="#047857">ĐÃ KÝ · MỐC F10</text>
+
+            <line x1="1068" y1="670" x2="1186" y2="670" stroke="#047857" stroke-width="1.8" marker-end="url(#m-green)"/>
+            <rect x="1084" y="662" width="88" height="15" rx="3" fill="#ffffff"/>
+            <text x="1128" y="673" text-anchor="middle" font-size="8.5" font-weight="700" font-family="'Geist Mono', monospace" fill="#047857">HEMIS SYNC</text>
+
+            <rect x="188" y="24" width="160" height="70" rx="8" fill="#f8fafc" stroke="#1e3a8a" stroke-width="1.6"/>
+            <text x="268" y="48" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">Kho Nhân sự Độc lập</text>
+            <text x="268" y="64" text-anchor="middle" font-size="9.5" font-family="'Geist Mono', monospace" fill="#475569">Tự sinh / Xóa / Import thật</text>
+            <text x="268" y="80" text-anchor="middle" font-size="9" font-family="'Geist Mono', monospace" fill="#1e3a8a">TS · ThS · GV · TP · BGH</text>
+
+            <rect x="386" y="24" width="160" height="70" rx="8" fill="#ffffff" stroke="#1e3a8a" stroke-width="1.6"/>
+            <text x="466" y="48" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">Admin Phân bổ Vai trò</text>
+            <text x="466" y="64" text-anchor="middle" font-size="9" font-family="'Geist Mono', monospace" fill="#475569">ThS A → Tạo · GV B → Duyệt</text>
+            <text x="466" y="80" text-anchor="middle" font-size="9" font-family="'Geist Mono', monospace" fill="#1e3a8a">Gán quyền &amp; Trạng thái BGH</text>
+
+            <rect x="584" y="24" width="188" height="70" rx="8" fill="#ffffff" stroke="#475569" stroke-width="1.4"/>
+            <text x="678" y="48" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">Cấu hình Động (Mẫu &amp; Nguồn)</text>
+            <text x="678" y="64" text-anchor="middle" font-size="9.5" font-family="'Geist Mono', monospace" fill="#475569">Thêm/sửa mẫu + Trường động</text>
+            <text x="678" y="80" text-anchor="middle" font-size="9" font-family="'Geist Mono', monospace" fill="#475569">Trỏ URL kho đơn vị bất kỳ</text>
+
+            <rect x="188" y="136" width="160" height="68" rx="8" fill="#ffffff" stroke="#4338ca" stroke-width="1.6"/>
+            <text x="268" y="160" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">Cổng LMS Giảng viên</text>
+            <text x="268" y="176" text-anchor="middle" font-size="9.5" font-family="'Geist Mono', monospace" fill="#475569">Web PHP Trường ĐH Sư phạm</text>
+            <text x="268" y="192" text-anchor="middle" font-size="9" font-family="'Geist Mono', monospace" fill="#4338ca">Xác thực tài khoản giảng viên</text>
+
+            <rect x="386" y="136" width="160" height="68" rx="8" fill="#eef2ff" stroke="#4338ca" stroke-width="1.6"/>
+            <text x="466" y="160" text-anchor="middle" font-size="11.5" font-weight="700" fill="#3730a3">Module "Quản lý HĐ"</text>
+            <text x="466" y="176" text-anchor="middle" font-size="9.5" font-family="'Geist Mono', monospace" fill="#475569">Gọi API cấp SSO Token</text>
+            <text x="466" y="192" text-anchor="middle" font-size="9" font-family="'Geist Mono', monospace" fill="#4338ca">Click → Trỏ sang CLM-UED</text>
+
+            <rect x="188" y="244" width="160" height="72" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="1.6"/>
+            <text x="268" y="268" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">Phiên Đăng nhập Khóa</text>
+            <text x="268" y="284" text-anchor="middle" font-size="9.5" font-family="'Geist Mono', monospace" fill="#475569">Hiện đúng vai trò được giao</text>
+            <text x="268" y="300" text-anchor="middle" font-size="9" font-family="'Geist Mono', monospace" fill="#2563eb">Chặn chức năng vai trò khác</text>
+
+            <rect x="386" y="244" width="160" height="72" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="1.6"/>
+            <text x="466" y="268" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">Khởi tạo Hợp đồng Động</text>
+            <text x="466" y="284" text-anchor="middle" font-size="9.5" font-family="'Geist Mono', monospace" fill="#475569">Mẫu cấu hình / Mẫu ĐT (F08)</text>
+            <text x="466" y="300" text-anchor="middle" font-size="9" font-family="'Geist Mono', monospace" fill="#2563eb">Xem trước PDF A4 · draft</text>
+
+            <rect x="1054" y="244" width="160" height="72" rx="8" fill="#ffffff" stroke="#047857" stroke-width="1.6"/>
+            <text x="1134" y="268" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">Ký &amp; Theo dõi Nghĩa vụ</text>
+            <text x="1134" y="284" text-anchor="middle" font-size="9.5" font-family="'Geist Mono', monospace" fill="#475569">Sổ ĐK · Nghiệm thu / TT</text>
+            <text x="1134" y="300" text-anchor="middle" font-size="9" font-family="'Geist Mono', monospace" fill="#047857">F09 · F10 · Thanh lý</text>
+
+            <rect x="386" y="354" width="160" height="72" rx="8" fill="#ffffff" stroke="#6d28d9" stroke-width="1.6"/>
+            <text x="466" y="378" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">Cổng Đối tác Ngoài</text>
+            <text x="466" y="394" text-anchor="middle" font-size="9.5" font-family="'Geist Mono', monospace" fill="#475569">Token + OTP · Điền trường phép</text>
+            <text x="466" y="410" text-anchor="middle" font-size="9" font-family="'Geist Mono', monospace" fill="#6d28d9">Gửi Đề nghị ngoại lệ</text>
+
+            <rect x="622" y="468" width="160" height="80" rx="8" fill="rgba(191,69,32,0.08)" stroke="#bf4520" stroke-width="2"/>
+            <text x="702" y="494" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">Thẩm định &amp; Ngoại lệ</text>
+            <text x="702" y="511" text-anchor="middle" font-size="9.5" font-family="'Geist Mono', monospace" fill="#334155">Chấp nhận → v1.x + Diff</text>
+            <text x="702" y="527" text-anchor="middle" font-size="9.5" font-family="'Geist Mono', monospace" fill="#bf4520">Từ chối → Giữ bản chuẩn</text>
+
+            <rect x="818" y="464" width="172" height="88" rx="8" fill="#fffbeb" stroke="#b45309" stroke-width="1.8"/>
+            <text x="904" y="488" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">Phê duyệt (Quy tắc Vắng)</text>
+            <text x="904" y="505" text-anchor="middle" font-size="9" font-family="'Geist Mono', monospace" fill="#475569">• HT có mặt → HT/PHT ký</text>
+            <text x="904" y="520" text-anchor="middle" font-size="9" font-family="'Geist Mono', monospace" fill="#047857">• HT vắng → Phó HT ký thay</text>
+            <text x="904" y="535" text-anchor="middle" font-size="9" font-family="'Geist Mono', monospace" fill="#dc2626">• Cả 2 vắng → Giữ Chờ duyệt</text>
+
+            <rect x="1028" y="468" width="166" height="56" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+            <text x="1111" y="492" text-anchor="middle" font-size="11" font-weight="700" fill="#dc2626">Giữ trạng thái Chờ duyệt</text>
+            <text x="1111" y="509" text-anchor="middle" font-size="9" font-family="'Geist Mono', monospace" fill="#dc2626">Khóa nút duyệt (Cả 2 vắng)</text>
+
+            <rect x="516" y="606" width="140" height="76" rx="8" fill="#ffffff" stroke="#047857" stroke-width="1.6"/>
+            <text x="586" y="632" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">Kiểm tra Dữ liệu</text>
+            <text x="586" y="649" text-anchor="middle" font-size="9.5" font-family="'Geist Mono', monospace" fill="#475569">MST · STK · Ngày · Chữ</text>
+            <text x="586" y="665" text-anchor="middle" font-size="9" font-family="'Geist Mono', monospace" fill="#047857">F04 · Auto Check</text>
+
+            <rect x="860" y="606" width="208" height="76" rx="8" fill="#ffffff" stroke="#047857" stroke-width="1.6"/>
+            <text x="964" y="630" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">Sinh PDF &amp; Lưu AuditLog</text>
+            <text x="964" y="647" text-anchor="middle" font-size="9.5" font-family="'Geist Mono', monospace" fill="#475569">Ghi rõ người duyệt / ký thay</text>
+            <text x="964" y="664" text-anchor="middle" font-size="9" font-family="'Geist Mono', monospace" fill="#047857">SHA-256 · F07 · F11</text>
+
+            <rect x="1186" y="602" width="174" height="84" rx="8" fill="#ecfdf5" stroke="#047857" stroke-width="1.8"/>
+            <text x="1273" y="625" text-anchor="middle" font-size="11.5" font-weight="700" fill="#047857">Đồng bộ Chuẩn HEMIS</text>
+            <text x="1273" y="642" text-anchor="middle" font-size="8.8" font-family="'Geist Mono', monospace" fill="#334155">1. POST /connect/token</text>
+            <text x="1273" y="657" text-anchor="middle" font-size="8.8" font-family="'Geist Mono', monospace" fill="#334155">2. getDanhMucHEMIS</text>
+            <text x="1273" y="672" text-anchor="middle" font-size="8.8" font-family="'Geist Mono', monospace" fill="#047857">3. db3/{IdKey} &amp; db16 XML</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================
+         TAB 3: TEAM ASSIGNMENT & 12-WEEK PLAN
+         ================================================================= -->
+    <section id="tab-team" class="tab-panel">
+      <div class="squad-grid">
+        <div class="squad-card">
+          <div class="squad-head">
+            <h3>1. Frontend Squad (React / TS)</h3>
+            <span class="squad-badge">Cột 02 · F01–F11</span>
+          </div>
+          <p>Phụ trách toàn bộ giao diện 5 vai trò, kiểm tra định dạng phía client, xem trước A4 và Split View.</p>
+          <ul class="ins-list">
+            <li><strong>Shell &amp; RBAC UI:</strong> Login, Role Switcher (dev), Sidebar theo vai trò, Light/Dark mode.</li>
+            <li><strong>Soạn thảo &amp; A4:</strong> Biểu mẫu động từ JSON Schema 05 mẫu + Form đăng ký mẫu đối tác + Xem trước PDF A4.</li>
+            <li><strong>Cổng Đối tác:</strong> Màn hình nhập Token + OTP, khóa trường chỉ đọc, nút gửi Đề nghị ngoại lệ.</li>
+            <li><strong>Thẩm định &amp; Duyệt:</strong> Split View đối chiếu v1.x, khóa nút tự duyệt, Dashboard &amp; Sổ đăng ký.</li>
+          </ul>
+        </div>
+
+        <div class="squad-card coral">
+          <div class="squad-head">
+            <h3>2. Backend Core (Auth &amp; Workflow)</h3>
+            <span class="squad-badge">Cột 03 · F01–F06, F08</span>
+          </div>
+          <p>Xây dựng API lõi, bảo vệ phân quyền server-side và máy trạng thái vòng đời hợp đồng.</p>
+          <ul class="ins-list">
+            <li><strong>Auth &amp; RBAC Middleware:</strong> Kiểm tra 5 lớp (Vai trò + Đơn vị + Trạng thái + Cấp duyệt + Anti-Self-Approval).</li>
+            <li><strong>OTP Gate:</strong> Tạo link mời có hạn, hash OTP dùng 1 lần, giới hạn số lần nhập sai.</li>
+            <li><strong>Template &amp; Validation:</strong> Đóng băng phiên bản mẫu gắn với hồ sơ, validate MST/STK/ngày/số-chữ.</li>
+            <li><strong>State Machine &amp; Exception:</strong> Xử lý chuyển trạng thái idempotent (409 conflict), sinh phiên bản mới khi duyệt ngoại lệ.</li>
+          </ul>
+        </div>
+
+        <div class="squad-card amber">
+          <div class="squad-head">
+            <h3>3. Backend Docs, Cron &amp; AI</h3>
+            <span class="squad-badge">Cột 03–04 · F07, F09, F10</span>
+          </div>
+          <p>Xử lý sinh tài liệu PDF chính thức, theo dõi mốc nghĩa vụ, thông báo tự động và AI thử nghiệm.</p>
+          <ul class="ins-list">
+            <li><strong>PDF Generator (F07):</strong> Render PDF đúng mẫu từ dữ liệu đã duyệt (tách biệt với thao tác ký số).</li>
+            <li><strong>Sổ ĐK &amp; Báo cáo (F09):</strong> Tìm kiếm, lọc đa tiêu chí theo phạm vi đơn vị, xuất CSV/Excel.</li>
+            <li><strong>Mốc &amp; Cron Worker (F10):</strong> Quét hạn nghiệm thu/thanh toán/thanh lý, gửi nhắc hạn chống trùng lặp.</li>
+            <li><strong>AI Hỗ trợ (nếu chốt Q08):</strong> Gợi ý sai khác điều khoản/cảnh báo dữ liệu bất thường (chỉ dùng dữ liệu giả lập).</li>
+          </ul>
+        </div>
+
+        <div class="squad-card emerald">
+          <div class="squad-head">
+            <h3>4. DB, Storage, Security &amp; QA</h3>
+            <span class="squad-badge">Cột 04 · KT01–KT07</span>
+          </div>
+          <p>Thiết kế lược đồ PostgreSQL, bảo mật kho tệp, ghi Audit Log và kiểm thử toàn trình.</p>
+          <ul class="ins-list">
+            <li><strong>PostgreSQL Schema:</strong> 5 nhóm bảng chuẩn (Users, Templates, Contracts, Workflow, Audit/Milestones) + Migration.</li>
+            <li><strong>Kho Tệp Riêng tư:</strong> Kiểm soát loại/kích thước tệp, link tải qua kiểm quyền, lưu mã toàn vẹn SHA-256.</li>
+            <li><strong>Audit Log Bất biến:</strong> Ghi mọi hành động nhạy cảm, che dữ liệu nhạy cảm trên log hệ thống.</li>
+            <li><strong>Kiểm thử (KT01–KT07):</strong> Postman collection, test phân quyền 401/403, test PDF 05 mẫu &amp; UAT 04 đơn vị.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="card-panel">
+        <div class="panel-head">
+          <h2>Ma trận Phân quyền Dự kiến (Mục 3.1 — Chốt logic kiểm quyền Backend &amp; UI)</h2>
+          <p><code>✓</code> Được phép · <code>✓*</code> Có điều kiện (đúng đơn vị, hồ sơ, trạng thái hoặc thẩm quyền) · <code>—</code> Từ chối mặc định (trả 403).</p>
+        </div>
+        <div class="data-table-wrap">
+          <table class="clean-table">
+            <thead>
+              <tr>
+                <th>Thao tác nghiệp vụ</th>
+                <th class="chk-center">Người tạo</th>
+                <th class="chk-center">Thẩm định</th>
+                <th class="chk-center">Người duyệt</th>
+                <th class="chk-center">QL Hệ thống</th>
+                <th class="chk-center">Đối tác</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>Quản lý tài khoản / cấp thu hồi quyền</td><td class="chk-center perm-no">—</td><td class="chk-center perm-no">—</td><td class="chk-center perm-no">—</td><td class="chk-center perm-yes">✓</td><td class="chk-center perm-no">—</td></tr>
+              <tr><td>Cấu hình 05 mẫu / ma trận phân cấp</td><td class="chk-center perm-no">—</td><td class="chk-center perm-no">—</td><td class="chk-center perm-no">—</td><td class="chk-center perm-yes">✓</td><td class="chk-center perm-no">—</td></tr>
+              <tr><td>Khởi tạo và sửa bản nháp hợp đồng</td><td class="chk-center perm-yes">✓</td><td class="chk-center perm-no">—</td><td class="chk-center perm-no">—</td><td class="chk-center perm-no">—</td><td class="chk-center perm-no">—</td></tr>
+              <tr><td>Nhập trường thông tin đối tác</td><td class="chk-center perm-yes">✓</td><td class="chk-center perm-no">—</td><td class="chk-center perm-no">—</td><td class="chk-center perm-no">—</td><td class="chk-center perm-cond">✓*</td></tr>
+              <tr><td>Gửi hồ sơ sang Thẩm định</td><td class="chk-center perm-yes">✓</td><td class="chk-center perm-no">—</td><td class="chk-center perm-no">—</td><td class="chk-center perm-no">—</td><td class="chk-center perm-no">—</td></tr>
+              <tr><td>Gửi Đề nghị ngoại lệ điều khoản khóa</td><td class="chk-center perm-yes">✓</td><td class="chk-center perm-yes">✓</td><td class="chk-center perm-no">—</td><td class="chk-center perm-no">—</td><td class="chk-center perm-cond">✓*</td></tr>
+              <tr><td>Thẩm định, xử lý ngoại lệ / trả lại</td><td class="chk-center perm-no">—</td><td class="chk-center perm-yes">✓</td><td class="chk-center perm-no">—</td><td class="chk-center perm-no">—</td><td class="chk-center perm-no">—</td></tr>
+              <tr><td>Phê duyệt / Từ chối (khóa tự duyệt)</td><td class="chk-center perm-no">—</td><td class="chk-center perm-no">—</td><td class="chk-center perm-cond">✓*</td><td class="chk-center perm-no">—</td><td class="chk-center perm-no">—</td></tr>
+              <tr><td>Xem hồ sơ &amp; Tải bản PDF</td><td class="chk-center perm-cond">✓*</td><td class="chk-center perm-cond">✓*</td><td class="chk-center perm-cond">✓*</td><td class="chk-center perm-no">—</td><td class="chk-center perm-cond">✓*</td></tr>
+              <tr><td>Cập nhật mốc nghiệm thu / thanh toán</td><td class="chk-center perm-cond">✓*</td><td class="chk-center perm-no">—</td><td class="chk-center perm-no">—</td><td class="chk-center perm-no">—</td><td class="chk-center perm-no">—</td></tr>
+              <tr><td>Xem nhật ký Audit Log quản trị</td><td class="chk-center perm-no">—</td><td class="chk-center perm-no">—</td><td class="chk-center perm-no">—</td><td class="chk-center perm-cond">✓*</td><td class="chk-center perm-no">—</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="two-col-grid">
+        <div class="card-panel" style="margin-bottom:0">
+          <div class="panel-head">
+            <h2>Kế hoạch 12 Tuần &amp; Mốc Kiểm soát (Mục 8)</h2>
+            <p>Đường găng triển khai nguyên mẫu bàn giao thí điểm.</p>
+          </div>
+          <div class="data-table-wrap">
+            <table class="clean-table">
+              <thead><tr><th>Giai đoạn</th><th>Nội dung công việc chính</th><th>Mốc bàn giao</th></tr></thead>
+              <tbody>
+                <tr><td><strong>Tuần 1–2</strong></td><td>Chốt 05 vai trò, SRS, UI Wireframe, ERD, API; chốt phạm vi AI/ký số.</td><td>SRS v1 + Bộ thiết kế <strong>(Mốc T2)</strong></td></tr>
+                <tr><td><strong>Tuần 3–4</strong></td><td>Khởi tạo dự án, RBAC 5 vai trò, Audit Log nền, Kho 05 mẫu cấu hình.</td><td>Login 5 vai trò + Mẫu giả lập</td></tr>
+                <tr><td><strong>Tuần 5–6</strong></td><td>Tạo hồ sơ, OTP đối tác, kiểm tra F04, luồng Thẩm định &amp; Ngoại lệ, Duyệt.</td><td>Demo luồng Thảo–Duyệt <strong>(Mốc T6)</strong></td></tr>
+                <tr><td><strong>Tuần 7–9</strong></td><td>Sinh PDF, ghi nhận bản ký, mẫu đối tác, Sổ ĐK, Mốc nhắc hạn, Dashboard, AI.</td><td>Đóng băng tính năng lõi <strong>(Mốc T9)</strong></td></tr>
+                <tr><td><strong>Tuần 10–12</strong></td><td>Test thủ công, Postman API, test quyền 401/403, UAT, sửa lỗi, tài liệu &amp; bàn giao.</td><td>Bản sẵn sàng thí điểm <strong>(Mốc T12)</strong></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card-panel" style="margin-bottom:0">
+          <div class="panel-head">
+            <h2>Checklist Câu hỏi Chốt Phạm vi (Q01–Q14 · Mục 10)</h2>
+            <p>Đánh dấu các mục đã họp chốt với Giảng viên / Nghiệp vụ / CNTT (lưu tự động trên trình duyệt).</p>
+          </div>
+          <div class="data-table-wrap" style="max-height: 370px; overflow-y: auto;">
+            <table class="clean-table" id="q-table">
+              <thead><tr><th>Xong</th><th>Mã</th><th>Câu hỏi cần xác nhận</th><th>Đầu mối</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>SoDoKienTruc · CLM-UED · Trường Đại học Sư phạm – Đại học Đà Nẵng</span>
+    <span>Tài liệu căn cứ: Phiếu ĐX KH&amp;CN (15/10/2026) &amp; Báo cáo Kế hoạch 12 tuần (12/2026)</span>
+  </footer>
+
+  <script>
+    // ── Tab Switching ───────────────────────────────────────────────
+    const tabs = document.querySelectorAll('.nav-tab');
+    const panels = document.querySelectorAll('.tab-panel');
+    tabs.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        tabs.forEach((t) => { t.classList.remove('active'); t.setAttribute('aria-selected', 'false'); });
+        panels.forEach((p) => p.classList.remove('active'));
+        btn.classList.add('active');
+        btn.setAttribute('aria-selected', 'true');
+        document.getElementById(btn.dataset.tab).classList.add('active');
+      });
+    });
+
+    // ── Theme & Print ───────────────────────────────────────────────
+    const btnTheme = document.getElementById('btn-theme');
+    btnTheme.addEventListener('click', () => {
+      const isDark = document.documentElement.classList.toggle('dark');
+      btnTheme.textContent = isDark ? 'Giao diện Sáng' : 'Giao diện Tối';
+    });
+    document.getElementById('btn-print').addEventListener('click', () => window.print());
+
+    // ── State Pill Walkthrough (Tab 2) ──────────────────────────────
+    const STATE_INFO = {
+      s1: '<strong>1. Kho Nhân sự Độc lập &amp; Admin Phân bổ Vai trò:</strong> Cô đăng nhập trực tiếp với vai trò <code>Admin Trường</code> (không kiêm tạo/duyệt HĐ), quản lý kho dữ liệu Giảng viên / Thạc sĩ / Tiến sĩ / Trưởng phòng (có thể dùng dữ liệu tự sinh để test, xóa sạch và nạp dữ liệu thật hoặc trỏ sang URL kho của đơn vị khác). Cô chọn cán bộ nào làm <code>Người tạo</code>, <code>Thẩm định</code> hay <code>Người duyệt</code>.',
+      s2: '<strong>2. Cổng LMS Trường (PHP 8) → SSO Khóa cứng Vai trò:</strong> Khi Giảng viên hoặc Trưởng phòng bấm cục <em>Quản lý Hợp đồng</em> trên Web LMS (PHP), PHP gọi <code>POST /api/sso/launch-token</code> rồi chuyển hướng sang Web CLM-UED. Hệ thống tự động hiển thị đúng vai trò đã được Admin gán và khóa toàn bộ chức năng của vai trò khác (trả <code>403</code> nếu truy cập chéo).',
+      s3: '<strong>3. Khởi tạo Hợp đồng Động &amp; Mời Đối tác OTP:</strong> Người tạo chọn mẫu hợp đồng động do Admin cấu hình (hoặc đăng ký mẫu đối tác), điền dữ liệu và có thể phát hành Link mời có hạn kèm mã OTP 6 chữ số để Đối tác điền các trường được cấp phép hoặc gửi Đề nghị ngoại lệ.',
+      s4: '<strong>4. Kiểm tra tự động F04 &amp; Thẩm định Ngoại lệ:</strong> Hệ thống kiểm tra MST, STK, thời hạn và số tiền bằng chữ. Bộ phận Thẩm định rà soát trên Split View; nếu chấp nhận ngoại lệ sẽ tự sinh phiên bản mới <code>v1.x</code> kèm lịch sử Diff, nếu từ chối hoặc thiếu hồ sơ sẽ trả lại kèm lý do bắt buộc.',
+      s5: '<strong>5. Phê duyệt &amp; Quy tắc Ủy quyền Vắng mặt Ban Giám hiệu:</strong> Chặn tự duyệt hồ sơ do chính mình tạo. Nếu <strong>Hiệu trưởng vắng mặt</strong> → <strong>Phó Hiệu trưởng</strong> ký phê duyệt thay (tự động đóng dấu ủy quyền vào Audit Log). Nếu <strong>cả Hiệu trưởng và Phó Hiệu trưởng cùng vắng mặt</strong> → Hợp đồng giữ nguyên ở trạng thái <code>Đang chờ phê duyệt</code> và khóa nút duyệt.',
+      s6: '<strong>6. Sinh PDF Chuẩn, Theo dõi Nghĩa vụ &amp; Đồng bộ API HEMIS V2.0:</strong> Sau khi duyệt và ký kết, hệ thống theo dõi mốc nghiệm thu/thanh toán và đồng bộ chuẩn Bộ GD&amp;ĐT theo đúng trình tự: <code>POST /connect/token</code> → <code>getDanhMucHEMIS</code> → <code>db3/{DON_VI_ID}/{IdKey}</code> (JSON hợp đồng) &amp; <code>db16/{DON_VI_ID}/{IKS}/{PH}</code> (XML <code>DuLieuKySo</code> tách khóa <code>k1</code> + <code>k2</code>).'
+    };
+
+    const statePills = document.querySelectorAll('.state-pill');
+    const stateBanner = document.getElementById('state-banner');
+    statePills.forEach((pill) => {
+      pill.addEventListener('click', () => {
+        statePills.forEach((p) => p.classList.remove('active'));
+        pill.classList.add('active');
+        stateBanner.innerHTML = STATE_INFO[pill.dataset.state];
+      });
+    });
+
+    // ── Q01-Q14 Interactive Checklist (Tab 3) ───────────────────────
+    const QUESTIONS = [
+      { id: 'Q01', p: 'A', q: '05 mẫu chính thức là gì? File Word, bản PDF, điều khoản, trường nhập và biểu mẫu đính kèm?', o: 'Giảng viên / Nghiệp vụ' },
+      { id: 'Q02', p: 'A', q: 'Mỗi vai trò có phạm vi nào? Một tài khoản nhiều vai trò? Người tạo có được tự duyệt?', o: 'Giảng viên / Trường' },
+      { id: 'Q03', p: 'A', q: 'Ma trận duyệt theo loại và ngưỡng giá trị; thứ tự, số cấp, ủy quyền, thay thế người duyệt?', o: 'Đơn vị nghiệp vụ' },
+      { id: 'Q04', p: 'A', q: 'Ai phê duyệt mẫu và ngoại lệ? Có cần bộ phận pháp lý tham gia dưới vai trò Thẩm định?', o: 'Đơn vị nghiệp vụ' },
+      { id: 'Q05', p: 'A', q: 'Người ký và người ghi nhận bản ký là ai trong 05 vai trò? Ký trực tiếp hay tích hợp?', o: 'Giảng viên / Trường' },
+      { id: 'Q06', p: 'A', q: 'Người tạo có ghi nhận mốc nghiệm thu/thanh toán/thanh lý? Ai xác nhận? Chỉ theo dõi hay bỏ mốc?', o: 'Giảng viên / Trường' },
+      { id: 'Q07', p: 'A', q: 'Hợp đồng mẫu đối tác: chỉ đăng ký hay bắt buộc thẩm định/duyệt? Quy tắc hủy, hết hạn, phụ lục?', o: 'Đơn vị nghiệp vụ' },
+      { id: 'Q08', p: 'A', q: 'AI làm gì, có bắt buộc trong 12 tuần không, tiêu chí đo và dữ liệu được phép?', o: 'Giảng viên' },
+      { id: 'Q09', p: 'B', q: 'Đối tác nhận OTP qua email hay SMS; thời hạn lời mời; có tự đăng ký không?', o: 'Giảng viên / CNTT' },
+      { id: 'Q10', p: 'B', q: 'Số hợp đồng, mã, thời điểm cấp số, định dạng PDF, phiên bản và quy tắc lưu trữ?', o: 'Nghiệp vụ' },
+      { id: 'Q11', p: 'B', q: 'Hạ tầng máy chủ, tên miền, mail, SSO, quyền API E-office, yêu cầu bảo mật, thời hạn lưu giữ?', o: 'CNTT' },
+      { id: 'Q12', p: 'B', q: 'Dữ liệu nào được dùng để thử? Số người dùng đồng thời, dung lượng tệp, ngưỡng hiệu năng?', o: 'CNTT / Nghiệp vụ' },
+      { id: 'Q13', p: 'B', q: 'Ai nghiệm thu phần mềm tuần 12? Ai phụ trách 04 đơn vị thí điểm và đo chỉ số?', o: 'Giảng viên / Trường' },
+      { id: 'Q14', p: 'B', q: 'Chi phí riêng cho phần mềm, hạ tầng, SMS/email, ký số; phạm vi bàn giao và bảo trì?', o: 'Chủ nhiệm / Trường' }
+    ];
+
+    const STORAGE_KEY = 'clm-ued-q-checked';
+    let savedChecked = {};
+    try { savedChecked = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch { savedChecked = {}; }
+
+    const qTbody = document.querySelector('#q-table tbody');
+    QUESTIONS.forEach((item) => {
+      const tr = document.createElement('tr');
+      tr.className = `q-row ${savedChecked[item.id] ? 'checked' : ''}`;
+      tr.innerHTML = `
+        <td><input type="checkbox" ${savedChecked[item.id] ? 'checked' : ''} aria-label="Đã chốt ${item.id}" /></td>
+        <td><span class="${item.p === 'A' ? 'prio-a' : 'prio-b'}">${item.id}/${item.p}</span></td>
+        <td>${item.q}</td>
+        <td><strong>${item.o}</strong></td>
+      `;
+      const cb = tr.querySelector('input');
+      cb.addEventListener('change', () => {
+        savedChecked[item.id] = cb.checked;
+        tr.classList.toggle('checked', cb.checked);
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(savedChecked)); } catch {}
+      });
+      qTbody.appendChild(tr);
+    });
+  </script>
+</body>
+</html>

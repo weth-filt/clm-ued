@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <title>CLM-UED — Luồng hoạt động chi tiết (LMS PHP + Kho Nhân sự + HEMIS API)</title>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Be Vietnam Pro', system-ui, sans-serif;
+      background: #f5f6f8;
+      color: #1e293b;
+      padding: 24px;
+      width: 1460px;
+    }
+    .sheet {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 14px;
+      padding: 22px 24px 18px;
+    }
+    .head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .eyebrow {
+      font-family: 'Geist Mono', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #1e3a8a;
+      margin-bottom: 4px;
+    }
+    h1 { font-size: 21px; font-weight: 700; letter-spacing: -0.02em; color: #0f172a; }
+    .sub { font-size: 12.5px; color: #475569; margin-top: 3px; }
+    .badges { display: flex; gap: 8px; flex-shrink: 0; }
+    .badge {
+      font-family: 'Geist Mono', monospace;
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 6px;
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      color: #334155;
+    }
+    .badge.coral { background: rgba(191,69,32,0.08); border-color: rgba(191,69,32,0.35); color: #bf4520; }
+    .badge.green { background: #ecfdf5; border-color: #a7f3d0; color: #047857; }
+    svg { display: block; width: 100%; height: auto; }
+    .legend {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid #e2e8f0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 11px;
+      color: #475569;
+    }
+    .leg-group { display: flex; flex-wrap: wrap; gap: 15px; align-items: center; }
+    .leg-item { display: inline-flex; align-items: center; gap: 6px; }
+    .leg-line { width: 22px; height: 2px; display: inline-block; }
+    .note {
+      font-family: 'Geist Mono', monospace;
+      font-size: 10.5px;
+      color: #0f172a;
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      padding: 4px 10px;
+      border-radius: 5px;
+    }
+  </style>
+</head>
+<body>
+  <div class="sheet" id="capture-target">
+    <div class="head">
+      <div>
+        <div class="eyebrow">LUỒNG HOẠT ĐỘNG CHI TIẾT · CỔNG PHP LMS ↔ CLM-UED ↔ KHO NHÂN SỰ CHUẨN HEMIS V2.0</div>
+        <h1>Quy trình Vận hành Động: Phân bổ Vai trò, Vắng mặt Lãnh đạo &amp; Đồng bộ HEMIS</h1>
+        <p class="sub">Admin (Cô) điều phối dữ liệu &amp; gán vai trò từ Kho Nhân sự độc lập; Giảng viên từ Cổng PHP LMS trỏ sang bị khóa đúng vai trò được giao; Lãnh đạo áp dụng quy tắc thay thế khi Hiệu trưởng vắng mặt.</p>
+      </div>
+      <div class="badges">
+        <span class="badge">PHP LMS → SSO</span>
+        <span class="badge coral">Khóa vai trò RBAC</span>
+        <span class="badge green">API HEMIS db3 / db16</span>
+      </div>
+    </div>
+
+    <svg viewBox="0 0 1380 712" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="m-slate"  markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#475569"/></marker>
+        <marker id="m-blue"   markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#2563eb"/></marker>
+        <marker id="m-coral"  markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#bf4520"/></marker>
+        <marker id="m-red"    markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#dc2626"/></marker>
+        <marker id="m-green"  markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#047857"/></marker>
+        <marker id="m-violet" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#6d28d9"/></marker>
+        <marker id="m-amber"  markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#b45309"/></marker>
+      </defs>
+
+      <rect x="0" y="0" width="1380" height="712" rx="10" fill="#f8fafc"/>
+
+      <!-- 6 Swimlane Rows -->
+      <!-- Lane 1: Admin (Co) + Kho Nhan Su Doc Lap (y=8..112) -->
+      <rect x="172" y="8"   width="1200" height="104" rx="7" fill="#ffffff" stroke="#dbe3ee"/>
+      <!-- Lane 2: Cong LMS PHP (y=120..220) -->
+      <rect x="172" y="120" width="1200" height="100" rx="7" fill="#ffffff" stroke="#dbe3ee"/>
+      <!-- Lane 3: Nguoi tao (Locked role) (y=228..332) -->
+      <rect x="172" y="228" width="1200" height="104" rx="7" fill="#ffffff" stroke="#dbe3ee"/>
+      <!-- Lane 4: Doi tac OTP (y=340..440) -->
+      <rect x="172" y="340" width="1200" height="100" rx="7" fill="#ffffff" stroke="#dbe3ee"/>
+      <!-- Lane 5: Tham dinh & Phe duyet (Hieu truong / Pho HT) (y=448..576) -->
+      <rect x="172" y="448" width="1200" height="128" rx="7" fill="#ffffff" stroke="#dbe3ee"/>
+      <!-- Lane 6: He thong CLM & API HEMIS (y=584..704) -->
+      <rect x="172" y="584" width="1200" height="120" rx="7" fill="#ffffff" stroke="#dbe3ee"/>
+
+      <!-- Left Role Headers -->
+      <rect x="8" y="8" width="156" height="104" rx="7" fill="#f1f5f9" stroke="#cbd5e1"/>
+      <text x="86" y="44" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">1. ADMIN (CÔ)</text>
+      <text x="86" y="62" text-anchor="middle" font-size="10" fill="#475569">Quản trị &amp; Phân bổ</text>
+      <text x="86" y="79" text-anchor="middle" font-size="9" font-family="'Geist Mono', monospace" fill="#1e3a8a">Không tạo / duyệt HĐ</text>
+
+      <rect x="8" y="120" width="156" height="100" rx="7" fill="#eef2ff" stroke="#c7d2fe"/>
+      <text x="86" y="158" text-anchor="middle" font-size="12" font-weight="700" fill="#3730a3">2. CỔNG LMS PHP</text>
+      <text x="86" y="176" text-anchor="middle" font-size="10" fill="#475569">Web Giảng viên Trường</text>
+      <text x="86" y="193" text-anchor="middle" font-size="9" font-family="'Geist Mono', monospace" fill="#4338ca">Click cục CLM → SSO</text>
+
+      <rect x="8" y="228" width="156" height="104" rx="7" fill="#eff6ff" stroke="#bfdbfe"/>
+      <text x="86" y="268" text-anchor="middle" font-size="12" font-weight="700" fill="#1e3a8a">3. NGƯỜI TẠO</text>
+      <text x="86" y="286" text-anchor="middle" font-size="10" fill="#475569">ThS / GV / TP được gán</text>
+      <text x="86" y="303" text-anchor="middle" font-size="9" font-family="'Geist Mono', monospace" fill="#2563eb">Khóa cứng 1 vai trò</text>
+
+      <rect x="8" y="340" width="156" height="100" rx="7" fill="#f5f3ff" stroke="#ddd6fe"/>
+      <text x="86" y="378" text-anchor="middle" font-size="12" font-weight="700" fill="#5b21b6">4. ĐỐI TÁC NGOÀI</text>
+      <text x="86" y="396" text-anchor="middle" font-size="10" fill="#475569">Link Token + OTP 6 số</text>
+      <text x="86" y="413" text-anchor="middle" font-size="9" font-family="'Geist Mono', monospace" fill="#6d28d9">Chỉ sửa trường cấp phép</text>
+
+      <rect x="8" y="448" width="156" height="128" rx="7" fill="#fff7ed" stroke="#fed7aa"/>
+      <text x="86" y="492" text-anchor="middle" font-size="12" font-weight="700" fill="#bf4520">5. THẨM ĐỊNH</text>
+      <text x="86" y="510" text-anchor="middle" font-size="12" font-weight="700" fill="#b45309">&amp; PHÊ DUYỆT</text>
+      <text x="86" y="530" text-anchor="middle" font-size="10" fill="#475569">Thẩm định · HT / Phó HT</text>
+      <text x="86" y="547" text-anchor="middle" font-size="9" font-family="'Geist Mono', monospace" fill="#bf4520">Quy tắc vắng mặt BGH</text>
+
+      <rect x="8" y="584" width="156" height="120" rx="7" fill="#ecfdf5" stroke="#a7f3d0"/>
+      <text x="86" y="628" text-anchor="middle" font-size="12" font-weight="700" fill="#047857">6. HỆ THỐNG CLM</text>
+      <text x="86" y="646" text-anchor="middle" font-size="10" fill="#475569">&amp; Chuẩn API HEMIS</text>
+      <text x="86" y="663" text-anchor="middle" font-size="9" font-family="'Geist Mono', monospace" fill="#047857">token · db3 · db16</text>
+
+      <!-- ===============================================================
+           CONNECTORS (orthogonal r=8, clean opaque masks, zero overlaps)
+           =============================================================== -->
+      <!-- A1 (Kho nhan su) -> A2 (Admin phan bo vai tro) -->
+      <line x1="348" y1="60" x2="386" y2="60" stroke="#1e3a8a" stroke-width="1.8" marker-end="url(#m-blue)"/>
+
+      <!-- A2 (Phan bo vai tro) -> P1 (PHP LMS dong bo danh tinh/quyen) -->
+      <path d="M 466,94 V 114 Q 466,120 458,120 H 272 Q 264,120 264,126 V 136" fill="none" stroke="#475569" stroke-width="1.4" stroke-dasharray="4,3" marker-end="url(#m-slate)"/>
+      <rect x="308" y="112" width="116" height="15" rx="3" fill="#ffffff"/>
+      <text x="366" y="123" text-anchor="middle" font-size="8.5" font-weight="600" font-family="'Geist Mono', monospace" fill="#475569">GÁN ROLE TỪ KHO HR</text>
+
+      <!-- A2 (Admin) -> C1 (Phan bo Nguoi tao / Mau dong) -->
+      <path d="M 546,60 H 584" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#m-slate)"/>
+
+      <!-- P1 (PHP LMS) -> P2 (Click cuc CLM -> SSO Token) -->
+      <line x1="348" y1="170" x2="386" y2="170" stroke="#2563eb" stroke-width="1.8" marker-end="url(#m-blue)"/>
+
+      <!-- P2 (SSO Redirect) -> N1 (Mo Web CLM khoa dung 1 vai tro) -->
+      <path d="M 466,204 V 222 Q 466,228 458,228 H 272 Q 264,228 264,234 V 244" fill="none" stroke="#2563eb" stroke-width="2" marker-end="url(#m-blue)"/>
+      <rect x="306" y="220" width="120" height="15" rx="3" fill="#ffffff"/>
+      <text x="366" y="231" text-anchor="middle" font-size="8.5" font-weight="700" font-family="'Geist Mono', monospace" fill="#2563eb">SSO TOKEN + ROLE LOCK</text>
+
+      <!-- N1 (Nguoi tao) -> N2 (Chon mau dong / Nhap lieu) -->
+      <line x1="348" y1="280" x2="386" y2="280" stroke="#2563eb" stroke-width="1.8" marker-end="url(#m-blue)"/>
+
+      <!-- N2 -> D1 (Moi doi tac Token + OTP) -->
+      <line x1="466" y1="316" x2="466" y2="354" stroke="#6d28d9" stroke-width="1.8" marker-end="url(#m-violet)"/>
+      <rect x="414" y="328" width="104" height="15" rx="3" fill="#ffffff"/>
+      <text x="466" y="339" text-anchor="middle" font-size="8.5" font-weight="600" font-family="'Geist Mono', monospace" fill="#6d28d9">GỬI LINK + OTP</text>
+
+      <!-- N2 -> S1 (Nop noi bo -> Check F04) -->
+      <path d="M 546,280 H 592 Q 600,280 600,288 V 606" fill="none" stroke="#475569" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#m-slate)"/>
+      <rect x="550" y="302" width="100" height="14" rx="3" fill="#ffffff"/>
+      <text x="600" y="312" text-anchor="middle" font-size="8.5" font-weight="600" font-family="'Geist Mono', monospace" fill="#475569">NỘP TRỰC TIẾP</text>
+
+      <!-- D1 (Doi tac) -> S1 (Check F04) -->
+      <path d="M 546,390 H 566 Q 574,390 574,398 V 606" fill="none" stroke="#6d28d9" stroke-width="1.8" marker-end="url(#m-violet)"/>
+
+      <!-- S1 (Loi F04) -> N2 -->
+      <path d="M 516,644 H 204 Q 196,644 196,636 V 288 Q 196,280 204,280" fill="none" stroke="#dc2626" stroke-width="1.4" stroke-dasharray="4,3" marker-end="url(#m-red)"/>
+      <rect x="242" y="636" width="128" height="15" rx="3" fill="#ffffff"/>
+      <text x="306" y="647" text-anchor="middle" font-size="8.5" font-weight="600" font-family="'Geist Mono', monospace" fill="#dc2626">LỖI DỮ LIỆU (BÁO SỬA)</text>
+
+      <!-- S1 -> R1 (Tham dinh & Ngoai le) -->
+      <path d="M 656,644 H 694 Q 702,644 702,636 V 548" fill="none" stroke="#bf4520" stroke-width="2" marker-end="url(#m-coral)"/>
+      <rect x="652" y="576" width="100" height="15" rx="3" fill="#ffffff"/>
+      <text x="702" y="587" text-anchor="middle" font-size="8.5" font-weight="700" font-family="'Geist Mono', monospace" fill="#bf4520">HỢP LỆ (TRÌNH)</text>
+
+      <!-- R1 (Tra lai) -> N2 -->
+      <path d="M 702,468 V 270 Q 702,262 694,262 H 546" fill="none" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#m-red)"/>
+      <rect x="572" y="254" width="108" height="15" rx="3" fill="#ffffff"/>
+      <text x="626" y="265" text-anchor="middle" font-size="8.5" font-weight="600" font-family="'Geist Mono', monospace" fill="#dc2626">TRẢ LẠI (CÓ LÝ DO)</text>
+
+      <!-- R1 -> R2 (Kiem tra trang thai vang mat HT / Pho HT) -->
+      <line x1="782" y1="508" x2="818" y2="508" stroke="#bf4520" stroke-width="2" marker-end="url(#m-coral)"/>
+
+      <!-- R2 -> R3 (Vang ca 2 -> Giu Cho phe duyet) -->
+      <line x1="990" y1="490" x2="1028" y2="490" stroke="#dc2626" stroke-width="1.6" stroke-dasharray="4,3" marker-end="url(#m-red)"/>
+
+      <!-- R2 -> S2 (Co HT hoac Pho HT ky thay -> Phe duyet & Sinh PDF) -->
+      <path d="M 904,552 V 606" fill="none" stroke="#047857" stroke-width="2" marker-end="url(#m-green)"/>
+      <rect x="852" y="568" width="104" height="15" rx="3" fill="#ffffff"/>
+      <text x="904" y="579" text-anchor="middle" font-size="8.5" font-weight="700" font-family="'Geist Mono', monospace" fill="#047857">DUYỆT / KÝ THAY</text>
+
+      <!-- S2 (PDF & Ky) -> N3 (Moc nghia vu Lane 3) -->
+      <path d="M 1068,644 H 1126 Q 1134,644 1134,636 V 316" fill="none" stroke="#047857" stroke-width="1.8" marker-end="url(#m-green)"/>
+      <rect x="1084" y="388" width="100" height="15" rx="3" fill="#ffffff"/>
+      <text x="1134" y="399" text-anchor="middle" font-size="8.5" font-weight="600" font-family="'Geist Mono', monospace" fill="#047857">ĐÃ KÝ · MỐC F10</text>
+
+      <!-- S2 -> S3 (Dong bo chuan HEMIS db3 / db16) -->
+      <line x1="1068" y1="670" x2="1186" y2="670" stroke="#047857" stroke-width="1.8" marker-end="url(#m-green)"/>
+      <rect x="1084" y="662" width="88" height="15" rx="3" fill="#ffffff"/>
+      <text x="1128" y="673" text-anchor="middle" font-size="8.5" font-weight="700" font-family="'Geist Mono', monospace" fill="#047857">HEMIS SYNC</text>
+
+      <!-- ===============================================================
+           NODES
+           =============================================================== -->
+      <!-- Lane 1: Kho nhan su doc lap -> Admin phan bo -> Cau hinh dong -->
+      <rect x="188" y="24" width="160" height="70" rx="8" fill="#f8fafc" stroke="#1e3a8a" stroke-width="1.6"/>
+      <text x="268" y="48" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">Kho Nhân sự Độc lập</text>
+      <text x="268" y="64" text-anchor="middle" font-size="9.5" font-family="'Geist Mono', monospace" fill="#475569">Tự sinh / Xóa / Import thật</text>
+      <text x="268" y="80" text-anchor="middle" font-size="9" font-family="'Geist Mono', monospace" fill="#1e3a8a">TS · ThS · GV · TP · BGH</text>
+
+      <rect x="386" y="24" width="160" height="70" rx="8" fill="#ffffff" stroke="#1e3a8a" stroke-width="1.6"/>
+      <text x="466" y="48" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">Admin Phân bổ Vai trò</text>
+      <text x="466" y="64" text-anchor="middle" font-size="9" font-family="'Geist Mono', monospace" fill="#475569">ThS A → Tạo · GV B → Duyệt</text>
+      <text x="466" y="80" text-anchor="middle" font-size="9" font-family="'Geist Mono', monospace" fill="#1e3a8a">Gán quyền &amp; Trạng thái BGH</text>
+
+      <rect x="584" y="24" width="188" height="70" rx="8" fill="#ffffff" stroke="#475569" stroke-width="1.4"/>
+      <text x="678" y="48" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">Cấu hình Động (Mẫu &amp; Nguồn)</text>
+      <text x="678" y="64" text-anchor="middle" font-size="9.5" font-family="'Geist Mono', monospace" fill="#475569">Thêm/sửa mẫu + Trường động</text>
+      <text x="678" y="80" text-anchor="middle" font-size="9" font-family="'Geist Mono', monospace" fill="#475569">Trỏ URL kho đơn vị bất kỳ</text>
+
+      <!-- Lane 2: Cong LMS PHP -->
+      <rect x="188" y="136" width="160" height="68" rx="8" fill="#ffffff" stroke="#4338ca" stroke-width="1.6"/>
+      <text x="268" y="160" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">Cổng LMS Giảng viên</text>
+      <text x="268" y="176" text-anchor="middle" font-size="9.5" font-family="'Geist Mono', monospace" fill="#475569">Web PHP Trường ĐH Sư phạm</text>
+      <text x="268" y="192" text-anchor="middle" font-size="9" font-family="'Geist Mono', monospace" fill="#4338ca">Xác thực tài khoản giảng viên</text>
+
+      <rect x="386" y="136" width="160" height="68" rx="8" fill="#eef2ff" stroke="#4338ca" stroke-width="1.6"/>
+      <text x="466" y="160" text-anchor="middle" font-size="11.5" font-weight="700" fill="#3730a3">Module "Quản lý HĐ"</text>
+      <text x="466" y="176" text-anchor="middle" font-size="9.5" font-family="'Geist Mono', monospace" fill="#475569">Gọi API cấp SSO Token</text>
+      <text x="466" y="192" text-anchor="middle" font-size="9" font-family="'Geist Mono', monospace" fill="#4338ca">Click → Trỏ sang CLM-UED</text>
+
+      <!-- Lane 3: Nguoi tao -->
+      <rect x="188" y="244" width="160" height="72" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="1.6"/>
+      <text x="268" y="268" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">Phiên Đăng nhập Khóa</text>
+      <text x="268" y="284" text-anchor="middle" font-size="9.5" font-family="'Geist Mono', monospace" fill="#475569">Hiện đúng vai trò được giao</text>
+      <text x="268" y="300" text-anchor="middle" font-size="9" font-family="'Geist Mono', monospace" fill="#2563eb">Chặn chức năng vai trò khác</text>
+
+      <rect x="386" y="244" width="160" height="72" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="1.6"/>
+      <text x="466" y="268" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">Khởi tạo Hợp đồng Động</text>
+      <text x="466" y="284" text-anchor="middle" font-size="9.5" font-family="'Geist Mono', monospace" fill="#475569">Mẫu cấu hình / Mẫu ĐT (F08)</text>
+      <text x="466" y="300" text-anchor="middle" font-size="9" font-family="'Geist Mono', monospace" fill="#2563eb">Xem trước PDF A4 · draft</text>
+
+      <rect x="1054" y="244" width="160" height="72" rx="8" fill="#ffffff" stroke="#047857" stroke-width="1.6"/>
+      <text x="1134" y="268" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">Ký &amp; Theo dõi Nghĩa vụ</text>
+      <text x="1134" y="284" text-anchor="middle" font-size="9.5" font-family="'Geist Mono', monospace" fill="#475569">Sổ ĐK · Nghiệm thu / TT</text>
+      <text x="1134" y="300" text-anchor="middle" font-size="9" font-family="'Geist Mono', monospace" fill="#047857">F09 · F10 · Thanh lý</text>
+
+      <!-- Lane 4: Doi tac -->
+      <rect x="386" y="354" width="160" height="72" rx="8" fill="#ffffff" stroke="#6d28d9" stroke-width="1.6"/>
+      <text x="466" y="378" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">Cổng Đối tác Ngoài</text>
+      <text x="466" y="394" text-anchor="middle" font-size="9.5" font-family="'Geist Mono', monospace" fill="#475569">Token + OTP · Điền trường phép</text>
+      <text x="466" y="410" text-anchor="middle" font-size="9" font-family="'Geist Mono', monospace" fill="#6d28d9">Gửi Đề nghị ngoại lệ</text>
+
+      <!-- Lane 5: Tham dinh & Phe duyet (Vang mat) -->
+      <rect x="622" y="468" width="160" height="80" rx="8" fill="rgba(191,69,32,0.08)" stroke="#bf4520" stroke-width="2"/>
+      <text x="702" y="494" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">Thẩm định &amp; Ngoại lệ</text>
+      <text x="702" y="511" text-anchor="middle" font-size="9.5" font-family="'Geist Mono', monospace" fill="#334155">Chấp nhận → v1.x + Diff</text>
+      <text x="702" y="527" text-anchor="middle" font-size="9.5" font-family="'Geist Mono', monospace" fill="#bf4520">Từ chối → Giữ bản chuẩn</text>
+
+      <rect x="818" y="464" width="172" height="88" rx="8" fill="#fffbeb" stroke="#b45309" stroke-width="1.8"/>
+      <text x="904" y="488" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">Phê duyệt (Quy tắc Vắng)</text>
+      <text x="904" y="505" text-anchor="middle" font-size="9" font-family="'Geist Mono', monospace" fill="#475569">• HT có mặt → HT/PHT ký</text>
+      <text x="904" y="520" text-anchor="middle" font-size="9" font-family="'Geist Mono', monospace" fill="#047857">• HT vắng → Phó HT ký thay</text>
+      <text x="904" y="535" text-anchor="middle" font-size="9" font-family="'Geist Mono', monospace" fill="#dc2626">• Cả 2 vắng → Giữ Chờ duyệt</text>
+
+      <rect x="1028" y="468" width="166" height="56" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+      <text x="1111" y="492" text-anchor="middle" font-size="11" font-weight="700" fill="#dc2626">Giữ trạng thái Chờ duyệt</text>
+      <text x="1111" y="509" text-anchor="middle" font-size="9" font-family="'Geist Mono', monospace" fill="#dc2626">Khóa nút duyệt (Cả 2 vắng)</text>
+
+      <!-- Lane 6: He thong CLM & HEMIS API -->
+      <rect x="516" y="606" width="140" height="76" rx="8" fill="#ffffff" stroke="#047857" stroke-width="1.6"/>
+      <text x="586" y="632" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">Kiểm tra Dữ liệu</text>
+      <text x="586" y="649" text-anchor="middle" font-size="9.5" font-family="'Geist Mono', monospace" fill="#475569">MST · STK · Ngày · Chữ</text>
+      <text x="586" y="665" text-anchor="middle" font-size="9" font-family="'Geist Mono', monospace" fill="#047857">F04 · Auto Check</text>
+
+      <rect x="860" y="606" width="208" height="76" rx="8" fill="#ffffff" stroke="#047857" stroke-width="1.6"/>
+      <text x="964" y="630" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">Sinh PDF &amp; Lưu AuditLog</text>
+      <text x="964" y="647" text-anchor="middle" font-size="9.5" font-family="'Geist Mono', monospace" fill="#475569">Ghi rõ người duyệt / ký thay</text>
+      <text x="964" y="664" text-anchor="middle" font-size="9" font-family="'Geist Mono', monospace" fill="#047857">SHA-256 · F07 · F11</text>
+
+      <rect x="1186" y="602" width="174" height="84" rx="8" fill="#ecfdf5" stroke="#047857" stroke-width="1.8"/>
+      <text x="1273" y="625" text-anchor="middle" font-size="11.5" font-weight="700" fill="#047857">Đồng bộ Chuẩn HEMIS</text>
+      <text x="1273" y="642" text-anchor="middle" font-size="8.8" font-family="'Geist Mono', monospace" fill="#334155">1. POST /connect/token</text>
+      <text x="1273" y="657" text-anchor="middle" font-size="8.8" font-family="'Geist Mono', monospace" fill="#334155">2. getDanhMucHEMIS</text>
+      <text x="1273" y="672" text-anchor="middle" font-size="8.8" font-family="'Geist Mono', monospace" fill="#047857">3. db3/{IdKey} &amp; db16 XML</text>
+    </svg>
+
+    <div class="legend">
+      <div class="leg-group">
+        <span class="leg-item"><span class="leg-line" style="background:#2563eb"></span>SSO từ LMS PHP &amp; Luồng Người tạo</span>
+        <span class="leg-item"><span class="leg-line" style="background:#6d28d9"></span>Cổng Đối tác (Link + OTP)</span>
+        <span class="leg-item"><span class="leg-line" style="background:#bf4520"></span>Thẩm định, Ngoại lệ &amp; Ma trận duyệt</span>
+        <span class="leg-item"><span class="leg-line" style="background:#047857"></span>PDF, Nghĩa vụ &amp; API HEMIS V2.0</span>
+        <span class="leg-item"><span class="leg-line" style="border-top:2px dashed #dc2626;height:0"></span>Trả lại / Lỗi / Vắng cả 2 Lãnh đạo</span>
+      </div>
+      <span class="note">Kho Nhân sự Độc lập có API tách rời → Đơn vị khác chỉ cần trỏ URL kho của họ vào là hệ thống chạy bình thường</span>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <title>CLM-UED — Kiến trúc Kết nối 3 Hệ thống &amp; Chuẩn API HEMIS V2.0</title>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Be Vietnam Pro', system-ui, sans-serif;
+      background: #f5f6f8;
+      color: #1e293b;
+      padding: 24px;
+      width: 1320px;
+    }
+    .sheet {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 14px;
+      padding: 22px 24px 20px;
+    }
+    .head {
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .eyebrow {
+      font-family: 'Geist Mono', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #1e3a8a;
+      margin-bottom: 4px;
+    }
+    h1 { font-size: 21px; font-weight: 700; color: #0f172a; }
+    .sub { font-size: 12.5px; color: #475569; margin-top: 3px; }
+    svg { display: block; width: 100%; height: auto; }
+  </style>
+</head>
+<body>
+  <div class="sheet" id="capture-target">
+    <div class="head">
+      <div class="eyebrow">KIẾN TRÚC TÍCH HỢP LIÊN THÔNG · CHUẨN API BỘ GD&amp;ĐT (HEMIS V2.0)</div>
+      <h1>Mô hình 3 Khối Độc lập: Cổng LMS PHP ↔ Web CLM-UED ↔ Kho Nhân sự HEMIS</h1>
+      <p class="sub">Kho Dữ liệu Nhân sự được tách riêng hoàn toàn khỏi ứng dụng CLM-UED để Cô (Admin) có thể xóa dữ liệu tự sinh, nạp dữ liệu thật của Trường hoặc trỏ sang kho của đơn vị khác.</p>
+    </div>
+
+    <svg viewBox="0 0 1260 520" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="h-blue"  markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#2563eb"/></marker>
+        <marker id="h-coral" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#bf4520"/></marker>
+        <marker id="h-green" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#047857"/></marker>
+        <marker id="h-slate" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#475569"/></marker>
+      </defs>
+
+      <rect x="0" y="0" width="1260" height="520" rx="10" fill="#f8fafc"/>
+
+      <!-- Zone 1: PHP LMS Portal -->
+      <rect x="20" y="20" width="290" height="440" rx="10" fill="#eef2ff" stroke="#a5b4fc" stroke-width="1.2"/>
+      <text x="165" y="46" text-anchor="middle" font-size="11" font-weight="700" font-family="'Geist Mono', monospace" fill="#3730a3">KHỐI 1 · CỔNG LMS TRƯỜNG (PHP)</text>
+
+      <!-- Zone 2: CLM-UED Web & Express API -->
+      <rect x="390" y="20" width="460" height="440" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>
+      <text x="620" y="46" text-anchor="middle" font-size="11" font-weight="700" font-family="'Geist Mono', monospace" fill="#bf4520">KHỐI 2 · HỆ THỐNG CLM-UED (REACT + EXPRESS)</text>
+
+      <!-- Zone 3: External HR Store (HEMIS Standard) -->
+      <rect x="930" y="20" width="310" height="440" rx="10" fill="#ecfdf5" stroke="#6ee7b7" stroke-width="1.2"/>
+      <text x="1085" y="46" text-anchor="middle" font-size="11" font-weight="700" font-family="'Geist Mono', monospace" fill="#047857">KHỐI 3 · KHO DỮ LIỆU ĐỘC LẬP (HEMIS)</text>
+
+      <!-- Arrows Zone 1 <-> Zone 2 -->
+      <line x1="290" y1="130" x2="416" y2="130" stroke="#2563eb" stroke-width="2" marker-end="url(#h-blue)"/>
+      <rect x="304" y="106" width="98" height="16" rx="4" fill="#f8fafc"/>
+      <text x="353" y="117" text-anchor="middle" font-size="8.5" font-weight="700" font-family="'Geist Mono', monospace" fill="#2563eb">SSO REDIRECT</text>
+
+      <line x1="416" y1="316" x2="290" y2="316" stroke="#475569" stroke-width="1.6" stroke-dasharray="4,3" marker-end="url(#h-slate)"/>
+      <rect x="302" y="292" width="102" height="16" rx="4" fill="#f8fafc"/>
+      <text x="353" y="303" text-anchor="middle" font-size="8.5" font-weight="600" font-family="'Geist Mono', monospace" fill="#475569">TRẠNG THÁI HĐ</text>
+
+      <!-- Arrows Zone 2 <-> Zone 3 (Exact HEMIS Flow from CLM Core API Server) -->
+      <path d="M 824,224 H 880 Q 888,224 888,216 V 136 Q 888,128 896,128 H 950" fill="none" stroke="#047857" stroke-width="1.8" marker-end="url(#h-green)"/>
+      <rect x="838" y="156" width="100" height="16" rx="4" fill="#f8fafc"/>
+      <text x="888" y="167" text-anchor="middle" font-size="8.5" font-weight="700" font-family="'Geist Mono', monospace" fill="#047857">1. /connect/token</text>
+
+      <line x1="824" y1="252" x2="950" y2="252" stroke="#047857" stroke-width="1.8" marker-end="url(#h-green)"/>
+      <rect x="830" y="228" width="116" height="16" rx="4" fill="#f8fafc"/>
+      <text x="888" y="239" text-anchor="middle" font-size="8.5" font-weight="700" font-family="'Geist Mono', monospace" fill="#047857">2. getDanhMucHEMIS</text>
+
+      <line x1="824" y1="302" x2="950" y2="302" stroke="#bf4520" stroke-width="2" marker-end="url(#h-coral)"/>
+      <rect x="836" y="278" width="104" height="16" rx="4" fill="#f8fafc"/>
+      <text x="888" y="289" text-anchor="middle" font-size="8.5" font-weight="700" font-family="'Geist Mono', monospace" fill="#bf4520">3. POST /db3/{Id}</text>
+
+      <path d="M 824,322 H 880 Q 888,322 888,330 V 388 Q 888,396 896,396 H 950" fill="none" stroke="#bf4520" stroke-width="1.8" stroke-dasharray="4,3" marker-end="url(#h-coral)"/>
+      <rect x="830" y="352" width="116" height="16" rx="4" fill="#f8fafc"/>
+      <text x="888" y="363" text-anchor="middle" font-size="8.5" font-weight="700" font-family="'Geist Mono', monospace" fill="#bf4520">4. db16 XML Ký số</text>
+
+      <!-- Nodes in Zone 1 -->
+      <rect x="40" y="76" width="250" height="110" rx="8" fill="#ffffff" stroke="#4338ca" stroke-width="1.6"/>
+      <text x="165" y="104" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f172a">Web LMS Trường (PHP 8)</text>
+      <text x="165" y="124" text-anchor="middle" font-size="10" font-family="'Geist Mono', monospace" fill="#475569">index.php · sso_redirect.php</text>
+      <text x="165" y="142" text-anchor="middle" font-size="10" fill="#3730a3">• Đăng nhập Giảng viên / Admin</text>
+      <text x="165" y="160" text-anchor="middle" font-size="10" fill="#3730a3">• Khối "Quản lý Hợp đồng CLM"</text>
+
+      <rect x="40" y="246" width="250" height="140" rx="8" fill="#ffffff" stroke="#6366f1" stroke-width="1.4"/>
+      <text x="165" y="274" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">API Bridge PHP ↔ CLM</text>
+      <text x="165" y="294" text-anchor="middle" font-size="9.5" font-family="'Geist Mono', monospace" fill="#475569">api_client.php (cURL)</text>
+      <text x="165" y="314" text-anchor="middle" font-size="10" fill="#475569">Nhận danh sách HĐ liên quan</text>
+      <text x="165" y="332" text-anchor="middle" font-size="10" fill="#475569">tới Giảng viên &amp; thông báo</text>
+      <text x="165" y="350" text-anchor="middle" font-size="10" fill="#475569">ngay trên trang chủ LMS PHP.</text>
+
+      <!-- Nodes in Zone 2 -->
+      <rect x="416" y="76" width="408" height="106" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.6"/>
+      <text x="620" y="102" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1e3a8a">Frontend SPA Động (React 19 + TS)</text>
+      <text x="620" y="122" text-anchor="middle" font-size="10" fill="#334155">• Nhận SSO Token → Tự khóa cứng đúng 1 vai trò Admin đã gán</text>
+      <text x="620" y="140" text-anchor="middle" font-size="10" fill="#334155">• Admin (Cô) phân vai trò từ Kho HR, thêm/sửa mẫu, bật vắng mặt BGH</text>
+      <text x="620" y="158" text-anchor="middle" font-size="10" fill="#334155">• Cổng Đối tác OTP, Xem trước PDF A4, Split Diff ngoại lệ</text>
+
+      <rect x="416" y="204" width="408" height="126" rx="8" fill="rgba(191,69,32,0.07)" stroke="#bf4520" stroke-width="1.8"/>
+      <text x="620" y="230" text-anchor="middle" font-size="12.5" font-weight="700" fill="#bf4520">CLM Core API Server (Express · :4000)</text>
+      <text x="620" y="250" text-anchor="middle" font-size="10" fill="#1e293b">• RBAC Guard chặn cứng truy cập sai vai trò (403 Forbidden)</text>
+      <text x="620" y="268" text-anchor="middle" font-size="10" fill="#1e293b">• Quy tắc Vắng mặt: Vắng HT → Phó HT ký; Vắng cả 2 → Chờ duyệt</text>
+      <text x="620" y="286" text-anchor="middle" font-size="10" fill="#1e293b">• Cấu hình động URL Kho Nhân sự (HR_SOURCE_URL) + CLM DB JSON</text>
+      <text x="620" y="304" text-anchor="middle" font-size="9.5" font-family="'Geist Mono', monospace" fill="#bf4520">Client OAuth2 + Sync Adapter sang HEMIS</text>
+
+      <rect x="416" y="352" width="408" height="88" rx="8" fill="#f8fafc" stroke="#475569" stroke-width="1.4"/>
+      <text x="620" y="378" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">CLM Persistent Store (server/data/clm-db.json)</text>
+      <text x="620" y="398" text-anchor="middle" font-size="9.5" font-family="'Geist Mono', monospace" fill="#475569">contracts · dynamic_templates · approval_matrix</text>
+      <text x="620" y="416" text-anchor="middle" font-size="9.5" font-family="'Geist Mono', monospace" fill="#475569">role_assignments · leadership_status · audit_logs</text>
+
+      <!-- Nodes in Zone 3 -->
+      <rect x="950" y="76" width="270" height="104" rx="8" fill="#ffffff" stroke="#047857" stroke-width="1.6"/>
+      <text x="1085" y="102" text-anchor="middle" font-size="12" font-weight="700" fill="#047857">OAuth2 SSO &amp; Danh mục HEMIS</text>
+      <text x="1085" y="122" text-anchor="middle" font-size="9.5" font-family="'Geist Mono', monospace" fill="#334155">POST /connect/token (Bearer)</text>
+      <text x="1085" y="140" text-anchor="middle" font-size="9.5" font-family="'Geist Mono', monospace" fill="#334155">DM_TRINH_DO · DM_CHUC_VU</text>
+      <text x="1085" y="158" text-anchor="middle" font-size="9.5" font-family="'Geist Mono', monospace" fill="#334155">DM_LOAI_HOP_DONG · TRANG_THAI</text>
+
+      <rect x="950" y="200" width="270" height="130" rx="8" fill="#ffffff" stroke="#047857" stroke-width="1.8"/>
+      <text x="1085" y="226" text-anchor="middle" font-size="12" font-weight="700" fill="#047857">Kho Dữ liệu Nhân sự (:4001)</text>
+      <text x="1085" y="246" text-anchor="middle" font-size="9.5" font-family="'Geist Mono', monospace" fill="#334155">_CO_CAU_TO_CHUC · _CANBO_HOSO</text>
+      <text x="1085" y="264" text-anchor="middle" font-size="9.5" font-family="'Geist Mono', monospace" fill="#334155">_CANBO_HOSO_HOPDONG_THINHGIANG</text>
+      <text x="1085" y="284" text-anchor="middle" font-size="10" fill="#0f172a">• Nút Sinh mẫu tự động (Test)</text>
+      <text x="1085" y="302" text-anchor="middle" font-size="10" fill="#dc2626">• Nút Xóa sạch &amp; Import dữ liệu thật</text>
+
+      <rect x="950" y="352" width="270" height="88" rx="8" fill="#ffffff" stroke="#bf4520" stroke-width="1.5"/>
+      <text x="1085" y="378" text-anchor="middle" font-size="12" font-weight="700" fill="#bf4520">Nhật ký Đồng bộ db3 / db16</text>
+      <text x="1085" y="398" text-anchor="middle" font-size="9.5" font-family="'Geist Mono', monospace" fill="#475569">Lưu phiên IdKey &amp; IKS (k1 + k2)</text>
+      <text x="1085" y="416" text-anchor="middle" font-size="9.5" font-family="'Geist Mono', monospace" fill="#475569">XML DuLieuKySo + Signature</text>
+
+      <!-- Bottom Callout Strip -->
+      <rect x="20" y="474" width="1220" height="34" rx="6" fill="#fffbeb" stroke="#fde68a"/>
+      <text x="630" y="495" text-anchor="middle" font-size="11" font-weight="600" fill="#92400e">
+        Tính khả chuyển: Khi triển khai cho Trường hoặc đơn vị khác, chỉ cần đổi HR_SOURCE_URL (hoặc Import JSON chuẩn HEMIS vào Kho Khối 3) mà không sửa mã nguồn CLM-UED.
+      </text>
+    </svg>
+  </div>
+</body>
+</html>

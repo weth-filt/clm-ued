@@ -1,0 +1,213 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --primary: #1e3a8a;
+  --primary-hover: #1d4ed8;
+  --primary-foreground: #ffffff;
+  --primary-subtle: #eff6ff;
+
+  --accent-gold: #b45309;
+  --accent-gold-subtle: #fffbeb;
+
+  --bg-canvas: #f8fafc;
+  --bg-surface: #ffffff;
+  --bg-subtle: #f1f5f9;
+  --bg-elevated: #ffffff;
+
+  --border-default: #e2e8f0;
+  --border-strong: #cbd5e1;
+
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #64748b;
+
+  --ring-focus: #1d4ed8;
+
+  /* Semantic Status - Light */
+  --st-draft-bg: #f1f5f9;
+  --st-draft-fg: #334155;
+  --st-draft-bd: #cbd5e1;
+
+  --st-partner-bg: #eef2ff;
+  --st-partner-fg: #3730a3;
+  --st-partner-bd: #c7d2fe;
+
+  --st-review-bg: #eff6ff;
+  --st-review-fg: #1e40af;
+  --st-review-bd: #bfdbfe;
+
+  --st-revision-bg: #fff7ed;
+  --st-revision-fg: #9a3412;
+  --st-revision-bd: #fed7aa;
+
+  --st-approval-bg: #fffbeb;
+  --st-approval-fg: #92400e;
+  --st-approval-bd: #fde68a;
+
+  --st-approved-bg: #ecfdf5;
+  --st-approved-fg: #065f46;
+  --st-approved-bd: #a7f3d0;
+
+  --st-active-bg: #ecfeff;
+  --st-active-fg: #155e75;
+  --st-active-bd: #a5f3fc;
+
+  --st-rejected-bg: #fef2f2;
+  --st-rejected-fg: #991b1b;
+  --st-rejected-bd: #fecaca;
+
+  --st-archived-bg: #f4f4f5;
+  --st-archived-fg: #27272a;
+  --st-archived-bd: #d4d4d8;
+}
+
+.dark {
+  --primary: #3b82f6;
+  --primary-hover: #60a5fa;
+  --primary-foreground: #0b1120;
+  --primary-subtle: #172554;
+
+  --accent-gold: #f59e0b;
+  --accent-gold-subtle: #451a03;
+
+  --bg-canvas: #0b1120;
+  --bg-surface: #111827;
+  --bg-subtle: #1e293b;
+  --bg-elevated: #162033;
+
+  --border-default: #273549;
+  --border-strong: #334155;
+
+  --text-primary: #f8fafc;
+  --text-secondary: #94a3b8;
+  --text-muted: #64748b;
+
+  --ring-focus: #60a5fa;
+
+  /* Semantic Status - Dark */
+  --st-draft-bg: #1e293b;
+  --st-draft-fg: #cbd5e1;
+  --st-draft-bd: #475569;
+
+  --st-partner-bg: #1e1b4b;
+  --st-partner-fg: #a5b4fc;
+  --st-partner-bd: #3730a3;
+
+  --st-review-bg: #172554;
+  --st-review-fg: #93c5fd;
+  --st-review-bd: #1d4ed8;
+
+  --st-revision-bg: #431407;
+  --st-revision-fg: #fdba74;
+  --st-revision-bd: #c2410c;
+
+  --st-approval-bg: #451a03;
+  --st-approval-fg: #fcd34d;
+  --st-approval-bd: #b45309;
+
+  --st-approved-bg: #022c22;
+  --st-approved-fg: #6ee7b7;
+  --st-approved-bd: #047857;
+
+  --st-active-bg: #083344;
+  --st-active-fg: #67e8f9;
+  --st-active-bd: #0e7490;
+
+  --st-rejected-bg: #450a0a;
+  --st-rejected-fg: #fca5a5;
+  --st-rejected-bd: #b91c1c;
+
+  --st-archived-bg: #27272a;
+  --st-archived-fg: #d4d4d8;
+  --st-archived-bd: #52525b;
+}
+
+@theme inline {
+  --font-sans: "Be Vietnam Pro", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-serif: "Noto Serif", "Times New Roman", Georgia, serif;
+
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-subtle: var(--primary-subtle);
+
+  --color-accent-gold: var(--accent-gold);
+  --color-accent-gold-subtle: var(--accent-gold-subtle);
+
+  --color-canvas: var(--bg-canvas);
+  --color-surface: var(--bg-surface);
+  --color-subtle: var(--bg-subtle);
+  --color-elevated: var(--bg-elevated);
+
+  --color-line: var(--border-default);
+  --color-line-strong: var(--border-strong);
+
+  --color-ink: var(--text-primary);
+  --color-ink-secondary: var(--text-secondary);
+  --color-ink-muted: var(--text-muted);
+}
+
+@layer base {
+  * {
+    border-color: var(--border-default);
+  }
+
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ring-focus);
+    outline-offset: 2px;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* A4 Administrative Document Styling */
+.a4-paper {
+  font-family: "Times New Roman", "Noto Serif", Georgia, serif;
+  background-color: #ffffff;
+  color: #0f172a;
+  box-shadow: 0 4px 20px rgba(15, 23, 42, 0.08), 0 1px 3px rgba(15, 23, 42, 0.06);
+}
+
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  .a4-print-area,
+  .a4-print-area * {
+    visibility: visible;
+  }
+  .a4-print-area {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    box-shadow: none !important;
+    margin: 0 !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
