@@ -383,6 +383,9 @@ export function ClmProvider({ children }: { children: React.ReactNode }) {
   const refreshFromBackend = useCallback(async () => {
     try {
       const data = await clmApi.bootstrap();
+      if (!data || !Array.isArray(data.users) || !Array.isArray(data.contracts)) {
+        throw new Error('Payload bootstrap không hợp lệ');
+      }
       setDepartments(data.departments);
       setUsers(data.users);
       setHrStaff(data.hrStaff);

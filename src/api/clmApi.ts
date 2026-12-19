@@ -18,6 +18,7 @@ import type {
   LeadershipStatus,
   StaffRoleAssignment,
 } from '@/types/dynamic';
+import { isLocalDevHost } from '@/utils/portalEnv';
 
 export interface BootstrapPayload {
   departments: Department[];
@@ -54,6 +55,10 @@ export function setApiActorContext(next: ApiActorContext) {
 }
 
 async function apiRequest<T>(url: string, init?: RequestInit): Promise<T> {
+  if (!isLocalDevHost()) {
+    throw new Error('Chế độ Cloud Demo (không gọi Express API cục bộ).');
+  }
+
   const headers: Record<string, string> = {
     'Content-Type': 'application/json',
     'x-clm-role': activeActor.role,
@@ -63,7 +68,12 @@ async function apiRequest<T>(url: string, init?: RequestInit): Promise<T> {
   };
 
   const resp = await fetch(url, { ...init, headers });
-  const data = (await resp.json().catch(() => ({}))) as T & { message?: string };
+  const contentType = resp.headers.get('content-type') || '';
+  if (!contentType.toLowerCase().includes('application/json')) {
+    throw new Error(`Phản hồi không phải JSON (${resp.status})`);
+  }
+
+  const data = (await resp.json()) as T & { message?: string };
   if (!resp.ok) {
     throw new Error((data as { message?: string }).message || `HTTP ${resp.status}`);
   }
