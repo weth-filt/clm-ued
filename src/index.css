@@ -183,6 +183,137 @@
   box-shadow: 0 4px 20px rgba(15, 23, 42, 0.08), 0 1px 3px rgba(15, 23, 42, 0.06);
 }
 
+/* ==========================================================================
+   3D / 2D Architectural Blueprint & Chained Progress Pipeline Tokens
+   ========================================================================== */
+:root {
+  --bp-grid-minor: rgba(30, 58, 138, 0.055);
+  --bp-grid-major: rgba(30, 58, 138, 0.115);
+  --bp-glow-done: rgba(4, 120, 87, 0.22);
+  --bp-glow-active: rgba(37, 99, 235, 0.30);
+  --bp-glow-target: rgba(180, 83, 9, 0.24);
+  --bp-ledge-default: #cbd5e1;
+  --bp-ledge-done: #059669;
+  --bp-ledge-active: #1d4ed8;
+  --bp-ledge-target: #d97706;
+  --bp-shadow-ambient: rgba(15, 23, 42, 0.11);
+  --bp-bevel-top: rgba(255, 255, 255, 0.85);
+}
+
+.dark {
+  --bp-grid-minor: rgba(96, 165, 250, 0.055);
+  --bp-grid-major: rgba(96, 165, 250, 0.125);
+  --bp-glow-done: rgba(16, 185, 129, 0.28);
+  --bp-glow-active: rgba(59, 130, 246, 0.36);
+  --bp-glow-target: rgba(245, 158, 11, 0.30);
+  --bp-ledge-default: #1e293b;
+  --bp-ledge-done: #047857;
+  --bp-ledge-active: #2563eb;
+  --bp-ledge-target: #b45309;
+  --bp-shadow-ambient: rgba(2, 6, 23, 0.62);
+  --bp-bevel-top: rgba(255, 255, 255, 0.12);
+}
+
+.bp-drafting-board {
+  background-color: var(--bg-canvas);
+  background-image:
+    linear-gradient(to right, var(--bp-grid-minor) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--bp-grid-minor) 1px, transparent 1px),
+    linear-gradient(to right, var(--bp-grid-major) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--bp-grid-major) 1px, transparent 1px);
+  background-size: 24px 24px, 24px 24px, 120px 120px, 120px 120px;
+  background-position: -1px -1px;
+}
+
+@media (min-width: 1024px) {
+  .bp-stage-3d {
+    perspective: 1800px;
+  }
+  .bp-plane-3d {
+    transform: rotateX(7deg);
+    transform-style: preserve-3d;
+    transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+
+.bp-plane-2d {
+  transform: none;
+  transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.bp-card-3d {
+  position: relative;
+  transition:
+    transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 200ms ease;
+  box-shadow:
+    inset 0 1px 0 0 var(--bp-bevel-top),
+    0 6px 0 0 var(--bp-ledge-default),
+    0 16px 28px -8px var(--bp-shadow-ambient);
+}
+
+.bp-card-3d[data-tone="done"] {
+  box-shadow:
+    inset 0 1px 0 0 var(--bp-bevel-top),
+    0 6px 0 0 var(--bp-ledge-done),
+    0 16px 28px -8px var(--bp-glow-done);
+}
+
+.bp-card-3d[data-tone="active"] {
+  box-shadow:
+    inset 0 1px 0 0 var(--bp-bevel-top),
+    0 7px 0 0 var(--bp-ledge-active),
+    0 20px 36px -6px var(--bp-glow-active);
+}
+
+.bp-card-3d[data-tone="target"] {
+  box-shadow:
+    inset 0 1px 0 0 var(--bp-bevel-top),
+    0 6px 0 0 var(--bp-ledge-target),
+    0 18px 30px -8px var(--bp-glow-target);
+}
+
+.bp-card-3d:hover,
+.bp-card-3d[data-selected="true"] {
+  transform: translateY(-5px);
+}
+
+.bp-card-2d {
+  position: relative;
+  transition: border-color 180ms ease, background-color 180ms ease;
+  box-shadow: 0 1px 3px 0 var(--bp-shadow-ambient);
+}
+
+@keyframes bpDashFlow {
+  from {
+    stroke-dashoffset: 28;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes bpBeaconPulse {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.85;
+  }
+  50% {
+    transform: scale(1.75);
+    opacity: 0;
+  }
+}
+
+.bp-signal-flow {
+  stroke-dasharray: 8 6;
+  animation: bpDashFlow 1.15s linear infinite;
+}
+
+.bp-beacon-ring {
+  animation: bpBeaconPulse 1.9s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
 @media print {
   body * {
     visibility: hidden;

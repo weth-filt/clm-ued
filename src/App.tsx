@@ -6,6 +6,7 @@ import type { UserRole } from '@/types/clm';
 import { AppShell } from '@/components/layout/AppShell';
 import { LoginPage } from '@/pages/LoginPage';
 import { SchoolPortalPage } from '@/pages/SchoolPortalPage';
+import { ArchitectureBlueprintPage } from '@/pages/ArchitectureBlueprintPage';
 import { CreatorDashboardPage } from '@/pages/CreatorDashboardPage';
 import { ContractsListPage } from '@/pages/ContractsListPage';
 import { CreateContractPage } from '@/pages/CreateContractPage';
@@ -77,6 +78,8 @@ function AppRoutes() {
       <Routes>
         <Route path="/login" element={<LoginPage />} />
         <Route path="/school-portal" element={<SchoolPortalPage />} />
+        <Route path="/architecture" element={<ArchitectureBlueprintPage />} />
+        <Route path="/so-do" element={<ArchitectureBlueprintPage />} />
         <Route path="*" element={<Navigate to="/login" replace />} />
       </Routes>
     );
@@ -86,6 +89,8 @@ function AppRoutes() {
     <Routes>
       <Route path="/login" element={<LoginPage />} />
       <Route path="/school-portal" element={<SchoolPortalPage />} />
+      <Route path="/architecture" element={<ArchitectureBlueprintPage />} />
+      <Route path="/so-do" element={<ArchitectureBlueprintPage />} />
       <Route
         path="/*"
         element={

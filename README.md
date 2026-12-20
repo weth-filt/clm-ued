@@ -26,6 +26,7 @@ Hệ thống quản lý vòng đời hợp đồng (**Contract Lifecycle Managem
 ## 2. Trải nghiệm trên bản Deploy Vercel (Dành cho các thành viên nhóm)
 
 Khi mở đường dẫn công khai trên Vercel:
+- **Trang Sơ đồ Kiến trúc 3D/2D & Tiến trình Nối tiếp (01 ➔ 08):** `/architecture`
 - **Trang Web Hợp đồng (Đăng nhập theo vai trò):** `/login`
 - **Trang Server Trường (Admin Phân quyền & Bật/tắt BGH vắng mặt):** `/school-portal` (hoặc bấm nút **Server Trường – Admin Phân quyền** ở góc phải thanh công cụ trên cùng).
 - Dữ liệu thao tác trên bản Vercel được đồng bộ tức thời giữa các tab trình duyệt (`localStorage` cross-tab sync).

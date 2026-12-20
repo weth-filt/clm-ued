@@ -16,6 +16,7 @@ import {
   GitBranch,
   GraduationCap,
   KeyRound,
+  Layers,
   LayoutDashboard,
   Loader2,
   Lock,
@@ -529,6 +530,16 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   </div>
 
                   <div className="space-y-1.5">
+                    <Link
+                      to="/architecture"
+                      className="flex w-full items-center justify-between rounded-lg border border-primary/30 bg-primary-subtle/50 px-2.5 py-2 font-semibold text-primary hover:bg-primary-subtle transition-colors"
+                    >
+                      <span className="flex items-center gap-1.5">
+                        <Layers className="h-3.5 w-3.5" aria-hidden="true" />
+                        Sơ đồ Kiến trúc 3D/2D & Tiến trình
+                      </span>
+                      <ExternalLink className="h-3.5 w-3.5" />
+                    </Link>
                     <a
                       href={schoolPortalUrl}
                       target="_blank"
@@ -643,6 +654,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </nav>
 
             <div className="space-y-2 border-t border-line p-3">
+              <Link
+                to="/architecture"
+                onClick={() => setMobileMenuOpen(false)}
+                className="flex w-full items-center justify-center gap-1.5 rounded-lg border border-primary/30 bg-primary-subtle/50 py-2 text-xs font-semibold text-primary"
+              >
+                <Layers className="h-3.5 w-3.5" />
+                Sơ đồ Kiến trúc 3D/2D & Tiến trình
+              </Link>
               <a
                 href={schoolPortalUrl}
                 target="_blank"

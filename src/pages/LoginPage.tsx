@@ -1,10 +1,11 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import {
   ArrowRight,
   ExternalLink,
   GraduationCap,
   KeyRound,
+  Layers,
   Lock,
   Moon,
   RefreshCw,
@@ -125,6 +126,13 @@ export function LoginPage() {
               <RefreshCw className={cn('h-3.5 w-3.5', syncing && 'animate-spin text-primary')} />
               <span className="hidden md:inline">Đồng bộ quyền</span>
             </button>
+            <Link
+              to="/architecture"
+              className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-line bg-surface px-2.5 text-xs font-semibold text-ink hover:bg-subtle"
+            >
+              <Layers className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+              <span className="hidden sm:inline">Sơ đồ 3D/2D & Tiến trình</span>
+            </Link>
             <a
               href={schoolPortalUrl}
               target="_blank"

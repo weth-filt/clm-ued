@@ -515,6 +515,9 @@ app.get('/', (_req, res) => {
 
       <div class="top-actions">
         <span class="admin-pill"><span class="dot"></span> Phiên: Admin Trường (Cô)</span>
+        <a class="btn-link btn-outline btn-sm" href="${CLM_WEB_BASE}/architecture" target="_blank" rel="noopener">
+          Sơ đồ 3D/2D &amp; Tiến trình &nearr;
+        </a>
         <button type="button" class="btn-outline btn-sm" id="openAdminClmBtn">Cấu hình Mẫu HĐ (Admin) &nearr;</button>
         <a class="btn-link btn-primary" href="${CLM_WEB_BASE}/login" target="_blank" rel="noopener">
           Mở Web Hợp đồng (localhost:5173) &nearr;
