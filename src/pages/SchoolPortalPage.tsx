@@ -158,16 +158,18 @@ export function SchoolPortalPage() {
       {/* Sticky Top Header */}
       <header className="sticky top-0 z-40 border-b border-line bg-surface/95 shadow-2xs backdrop-blur">
         <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
-          <div className="flex min-w-0 items-center gap-2.5">
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary text-xs font-extrabold text-primary-foreground">
+          <div className="flex min-w-0 items-center gap-3">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary text-xs font-extrabold text-primary-foreground">
               UED
             </div>
-            <span className="truncate text-sm font-bold text-ink">
-              Server Trường — Admin Phân quyền Hợp đồng
-            </span>
-            <span className="hidden rounded-md border border-fuchsia-300 bg-fuchsia-50 px-2 py-0.5 text-[11px] font-bold text-fuchsia-800 md:inline-block dark:border-fuchsia-800 dark:bg-fuchsia-950/60 dark:text-fuchsia-200">
-              CỔNG TRƯỜNG (ADMIN)
-            </span>
+            <div className="min-w-0">
+              <span className="block truncate text-sm font-bold text-ink">
+                Server Trường — Quản lý Nhân sự & Phân quyền Hợp đồng
+              </span>
+              <span className="hidden text-[11px] text-ink-secondary sm:block">
+                Cổng quản trị dành cho Admin Trường (Cô)
+              </span>
+            </div>
           </div>
 
           <div className="flex shrink-0 items-center gap-2">
@@ -437,14 +439,14 @@ export function SchoolPortalPage() {
 
                         <td className="px-4 py-3 text-right whitespace-nowrap">
                           {effRole === 'unassigned' ? (
-                            <span className="text-xs text-ink-muted">Chưa cấp quyền</span>
+                            <span className="text-xs text-ink-muted">Chưa phân vai trò</span>
                           ) : (
                             <Button
                               variant="outline"
                               size="sm"
                               onClick={() => handleOpenStaffWorkspace(u.id)}
                             >
-                              <span>Đăng nhập CLM ({ROLE_META[effRole].shortLabel})</span>
+                              <span>Vào trang {ROLE_META[effRole].shortLabel}</span>
                               <ExternalLink className="h-3.5 w-3.5" />
                             </Button>
                           )}

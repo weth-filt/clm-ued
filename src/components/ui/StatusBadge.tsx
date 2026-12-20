@@ -49,8 +49,8 @@ export function StatusBadge({
         borderColor: `var(--st-${p}-bd)`,
       }}
       className={cn(
-        'inline-flex items-center gap-1.5 rounded-full border font-medium whitespace-nowrap',
-        size === 'sm' ? 'px-2 py-0.5 text-[11px]' : 'px-2.5 py-0.5 text-xs',
+        'inline-flex items-center gap-1.5 rounded-full border font-semibold whitespace-nowrap',
+        size === 'sm' ? 'px-2.5 py-0.5 text-[11px]' : 'px-3 py-1 text-xs',
         className,
       )}
     >
@@ -61,11 +61,8 @@ export function StatusBadge({
 }
 
 export function PriorityBadge({ priority }: { priority: PriorityLevel }) {
-  const map: Record<PriorityLevel, { label: string; cls: string }> = {
-    normal: {
-      label: 'Thường',
-      cls: 'bg-subtle text-ink-secondary border-line',
-    },
+  if (priority === 'normal') return null;
+  const map: Record<Exclude<PriorityLevel, 'normal'>, { label: string; cls: string }> = {
     high: {
       label: 'Ưu tiên cao',
       cls: 'bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800',
@@ -77,7 +74,7 @@ export function PriorityBadge({ priority }: { priority: PriorityLevel }) {
   };
   const cfg = map[priority];
   return (
-    <span className={cn('inline-flex items-center rounded-md border px-2 py-0.5 text-[11px] font-medium', cfg.cls)}>
+    <span className={cn('inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-semibold', cfg.cls)}>
       {cfg.label}
     </span>
   );
@@ -104,7 +101,7 @@ export function ObligationStatusBadge({ status }: { status: ObligationStatus }) 
   };
   const cfg = map[status];
   return (
-    <span className={cn('inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium', cfg.cls)}>
+    <span className={cn('inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold', cfg.cls)}>
       {cfg.label}
     </span>
   );

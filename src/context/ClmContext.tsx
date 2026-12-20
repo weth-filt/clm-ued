@@ -497,8 +497,8 @@ export function ClmProvider({ children }: { children: React.ReactNode }) {
           const targetRoute = ROLE_META[res.assignedRole].defaultRoute;
           window.history.replaceState({}, '', targetRoute + (cleanSearch ? `?${cleanSearch}` : ''));
           pushToast({
-            title: `Đăng nhập từ Server Trường: ${res.user.fullName}`,
-            description: `Vai trò "${ROLE_META[res.assignedRole].shortLabel}" đã được Admin khóa theo phân quyền.`,
+            title: `Xin chào, ${res.user.fullName}`,
+            description: `Đang mở trang ${ROLE_META[res.assignedRole].label}.`,
             variant: 'success',
           });
           await refreshFromBackend();
@@ -540,8 +540,8 @@ export function ClmProvider({ children }: { children: React.ReactNode }) {
             const targetRoute = ROLE_META[rawRole].defaultRoute;
             window.history.replaceState({}, '', targetRoute + (cleanSearch ? `?${cleanSearch}` : ''));
             pushToast({
-              title: `Đăng nhập từ Server Trường: ${updatedUser.fullName}`,
-              description: `Vai trò "${ROLE_META[rawRole].shortLabel}" đã khóa theo phân quyền Admin.`,
+              title: `Xin chào, ${updatedUser.fullName}`,
+              description: `Đang mở trang ${ROLE_META[rawRole].label}.`,
               variant: 'success',
             });
           }
@@ -625,8 +625,8 @@ export function ClmProvider({ children }: { children: React.ReactNode }) {
       authSource: role === 'partner' ? 'partner_otp' : 'clm_direct',
     });
     pushToast({
-      title: `Đăng nhập: ${ROLE_META[role].shortLabel}`,
-      description: `${matched.fullName}${locked ? ' • Đã khóa quyền chuyển vai trò' : ' • Chế độ kiểm thử'}`,
+      title: `Xin chào, ${matched.fullName}`,
+      description: `Không gian làm việc: ${ROLE_META[role].label}`,
       variant: 'info',
     });
   };
@@ -699,8 +699,8 @@ export function ClmProvider({ children }: { children: React.ReactNode }) {
     });
 
     pushToast({
-      title: `Đăng nhập: ${updatedUser.fullName}`,
-      description: `Vào trang đảm nhiệm vai trò "${ROLE_META[effectiveRole].shortLabel}"${effectiveLocked ? ' (đã khóa vai trò)' : ''}.`,
+      title: `Xin chào, ${updatedUser.fullName}`,
+      description: `Đang mở trang ${ROLE_META[effectiveRole].label} • ${updatedUser.unitName}`,
       variant: 'success',
     });
     return effectiveRole;

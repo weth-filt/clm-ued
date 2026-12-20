@@ -1,40 +1,55 @@
-import { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   ArrowRight,
+  Building2,
   ExternalLink,
   GraduationCap,
   KeyRound,
   Layers,
-  Lock,
   Moon,
-  RefreshCw,
-  Search,
   Sun,
+  UserCheck,
 } from 'lucide-react';
 import { useClm } from '@/context/ClmContext';
 import { ROLE_META } from '@/mock/data';
-import type { UserRole } from '@/types/clm';
+import type { UserProfile, UserRole } from '@/types/clm';
 import type { AssignableRole } from '@/types/dynamic';
 import { Button } from '@/components/ui/Button';
-import { HelpPopover } from '@/components/ui/HelpPopover';
+import { Input } from '@/components/ui/FormControls';
 import { cn } from '@/utils/cn';
 import { getSchoolPortalUrl, isLocalDevHost } from '@/utils/portalEnv';
 
-const ROLE_BADGE_STYLES: Record<AssignableRole, string> = {
-  creator:
-    'border-blue-200 bg-blue-50 text-blue-800 dark:border-blue-800 dark:bg-blue-950/60 dark:text-blue-200',
-  reviewer:
-    'border-purple-200 bg-purple-50 text-purple-800 dark:border-purple-800 dark:bg-purple-950/60 dark:text-purple-200',
-  approver:
-    'border-amber-300 bg-amber-50 text-amber-900 dark:border-amber-800 dark:bg-amber-950/60 dark:text-amber-200',
-  admin:
-    'border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-200',
-  partner:
-    'border-indigo-200 bg-indigo-50 text-indigo-800 dark:border-indigo-800 dark:bg-indigo-950/60 dark:text-indigo-200',
-  unassigned:
-    'border-line bg-subtle text-ink-muted',
+const ROLE_PILL_STYLES: Record<Exclude<AssignableRole, 'unassigned' | 'partner'>, { label: string; portal: string; cls: string }> = {
+  creator: {
+    label: 'Người tạo',
+    portal: 'Cổng Cán bộ Khởi tạo',
+    cls: 'border-blue-200 bg-blue-50 text-blue-800 dark:border-blue-800 dark:bg-blue-950/60 dark:text-blue-200',
+  },
+  reviewer: {
+    label: 'Thẩm định',
+    portal: 'Cổng Thẩm định Pháp chế & KH-TC',
+    cls: 'border-violet-200 bg-violet-50 text-violet-800 dark:border-violet-800 dark:bg-violet-950/60 dark:text-violet-200',
+  },
+  approver: {
+    label: 'Ban Giám hiệu',
+    portal: 'Cổng Điều hành & Phê duyệt',
+    cls: 'border-amber-300 bg-amber-50 text-amber-900 dark:border-amber-800 dark:bg-amber-950/60 dark:text-amber-200',
+  },
+  admin: {
+    label: 'Quản trị viên',
+    portal: 'Trung tâm Quản trị Hệ thống',
+    cls: 'border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-200',
+  },
 };
+
+function getInitials(fullName: string): string {
+  const cleaned = fullName.replace(/^(PGS\.TS\.|TS\.|ThS\.|CN\.)\s*/i, '').trim();
+  const parts = cleaned.split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return 'CB';
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+}
 
 export function LoginPage() {
   const {
@@ -42,45 +57,90 @@ export function LoginPage() {
     roleAssignments,
     loginAsStaff,
     loginAsRole,
-    refreshFromBackend,
     theme,
     toggleTheme,
-    backendOnline,
-    leadershipStatus,
   } = useClm();
   const navigate = useNavigate();
 
-  const [roleFilter, setRoleFilter] = useState<'assigned' | AssignableRole>('assigned');
-  const [query, setQuery] = useState('');
-  const [syncing, setSyncing] = useState(false);
+  const internalStaff = useMemo(
+    () => users.filter((u) => u.role !== 'partner'),
+    [users],
+  );
 
-  const internalStaff = users.filter((u) => u.role !== 'partner');
-
-  const getEffectiveAssignedRole = (userId: string, fallbackRole: UserRole): AssignableRole => {
-    if (userId === 'cb-admin-co') return 'admin';
-    return roleAssignments[userId]?.assignedRole ?? fallbackRole;
+  const getEffectiveRole = (u: UserProfile): AssignableRole => {
+    if (u.id === 'cb-admin-co') return 'admin';
+    return roleAssignments[u.id]?.assignedRole ?? u.role;
   };
 
-  const filteredStaff = internalStaff.filter((u) => {
-    const effRole = getEffectiveAssignedRole(u.id, u.role);
-    if (roleFilter === 'assigned' && effRole === 'unassigned') return false;
-    if (roleFilter !== 'assigned' && effRole !== roleFilter) return false;
+  const assignedStaff = useMemo(
+    () => internalStaff.filter((u) => getEffectiveRole(u) !== 'unassigned'),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [internalStaff, roleAssignments],
+  );
 
-    const q = query.trim().toLowerCase();
-    if (!q) return true;
+  const defaultStaff =
+    assignedStaff.find((u) => getEffectiveRole(u) === 'creator') ?? assignedStaff[0];
+
+  const [identifier, setIdentifier] = useState<string>(defaultStaff?.employeeCode ?? 'UED-KTIN-018');
+  const [password, setPassword] = useState<string>('ued@2026');
+  const [formError, setFormError] = useState<string | null>(null);
+  const [roleTab, setRoleTab] = useState<'all' | 'creator' | 'reviewer' | 'approver' | 'admin'>('all');
+
+  const schoolPortalUrl = getSchoolPortalUrl();
+  const isLocal = isLocalDevHost();
+
+  const matchedAccount = useMemo(() => {
+    const q = identifier.trim().toLowerCase();
+    if (!q) return null;
     return (
-      u.fullName.toLowerCase().includes(q) ||
-      u.title.toLowerCase().includes(q) ||
-      u.unitName.toLowerCase().includes(q) ||
-      u.employeeCode.toLowerCase().includes(q)
+      internalStaff.find(
+        (u) =>
+          u.employeeCode.toLowerCase() === q ||
+          u.email.toLowerCase() === q ||
+          u.id.toLowerCase() === q,
+      ) ?? null
     );
-  });
+  }, [identifier, internalStaff]);
 
-  const handleStaffLogin = async (staffId: string) => {
+  const matchedEffectiveRole = matchedAccount ? getEffectiveRole(matchedAccount) : null;
+
+  const displayedQuickAccounts = useMemo(() => {
+    return assignedStaff.filter((u) => {
+      const r = getEffectiveRole(u);
+      if (roleTab === 'all') return true;
+      return r === roleTab;
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [assignedStaff, roleTab, roleAssignments]);
+
+  const enterStaffPortal = async (staffId: string) => {
+    setFormError(null);
     const grantedRole = await loginAsStaff(staffId, true);
     if (grantedRole) {
       navigate(ROLE_META[grantedRole].defaultRoute);
     }
+  };
+
+  const handleFormSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setFormError(null);
+
+    if (!identifier.trim()) {
+      setFormError('Vui lòng nhập Mã viên chức hoặc Email trường.');
+      return;
+    }
+
+    if (!matchedAccount) {
+      setFormError('Không tìm thấy tài khoản khớp Mã viên chức hoặc Email này. Bạn có thể bấm chọn nhanh tài khoản mẫu bên phải.');
+      return;
+    }
+
+    if (matchedEffectiveRole === 'unassigned') {
+      setFormError('Tài khoản này chưa được Admin phân công vai trò hợp đồng trên Server Trường.');
+      return;
+    }
+
+    await enterStaffPortal(matchedAccount.id);
   };
 
   const handlePartnerPortal = () => {
@@ -88,65 +148,47 @@ export function LoginPage() {
     navigate(ROLE_META.partner.defaultRoute);
   };
 
-  const handleManualRefresh = async () => {
-    setSyncing(true);
-    await refreshFromBackend();
-    setSyncing(false);
-  };
-
-  const unassignedCount = internalStaff.filter(
-    (u) => getEffectiveAssignedRole(u.id, u.role) === 'unassigned',
-  ).length;
-  const assignedCount = internalStaff.length - unassignedCount;
-  const schoolPortalUrl = getSchoolPortalUrl();
-  const isLocal = isLocalDevHost();
-
   return (
     <div className="flex min-h-screen flex-col bg-canvas text-ink">
-      {/* Sticky Top Header */}
-      <header className="sticky top-0 z-40 border-b border-line bg-surface/95 backdrop-blur">
-        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-              <GraduationCap className="h-4 w-4" />
+      {/* Clean Minimal Header */}
+      <header className="sticky top-0 z-40 border-b border-line/80 bg-surface/90 backdrop-blur">
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
+          <div className="flex items-center gap-3">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-xs">
+              <GraduationCap className="h-5 w-5" />
             </div>
-            <span className="text-sm font-bold text-ink">CLM – UED • Web Quản lý Hợp đồng</span>
-            <span className="hidden rounded-md border border-primary/30 bg-primary-subtle px-2 py-0.5 text-[11px] font-bold text-primary sm:inline-block">
-              {isLocal ? 'LOCAL 2 • :5173' : 'CLOUD DEMO'}
-            </span>
+            <div>
+              <span className="block text-sm font-bold tracking-tight text-ink">CLM – UED</span>
+              <span className="block text-[11px] text-ink-secondary">
+                Hệ thống Quản lý Hợp đồng • Trường ĐH Sư phạm – ĐH Đà Nẵng
+              </span>
+            </div>
           </div>
 
           <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => void handleManualRefresh()}
-              title="Đồng bộ lại phân quyền mới nhất từ Server Trường"
-              className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-line bg-surface px-2.5 text-xs font-medium text-ink-secondary hover:bg-subtle hover:text-ink cursor-pointer"
-            >
-              <RefreshCw className={cn('h-3.5 w-3.5', syncing && 'animate-spin text-primary')} />
-              <span className="hidden md:inline">Đồng bộ quyền</span>
-            </button>
             <Link
               to="/architecture"
-              className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-line bg-surface px-2.5 text-xs font-semibold text-ink hover:bg-subtle"
+              className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-line bg-surface px-3 text-xs font-medium text-ink-secondary hover:bg-subtle hover:text-ink"
             >
               <Layers className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
-              <span className="hidden sm:inline">Sơ đồ 3D/2D & Tiến trình</span>
+              <span className="hidden sm:inline">Sơ đồ Kiến trúc</span>
             </Link>
+
             <a
               href={schoolPortalUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-primary/40 bg-primary-subtle px-3 text-xs font-semibold text-primary hover:opacity-90"
+              target={isLocal ? '_blank' : undefined}
+              rel={isLocal ? 'noreferrer' : undefined}
+              className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-primary/30 bg-primary-subtle/60 px-3 text-xs font-semibold text-primary hover:bg-primary-subtle"
             >
-              <span>{isLocal ? 'Server Trường – Admin Phân quyền (:8080)' : 'Server Trường – Admin Phân quyền'}</span>
+              <span>Server Trường (Cấp quyền)</span>
               <ExternalLink className="h-3.5 w-3.5" />
             </a>
+
             <button
               type="button"
               onClick={toggleTheme}
-              aria-label="Chuyển đổi chế độ Sáng/Tối"
-              className="flex h-8 w-8 items-center justify-center rounded-lg border border-line bg-surface text-ink-secondary hover:bg-subtle hover:text-ink cursor-pointer"
+              aria-label="Chuyển đổi giao diện Sáng/Tối"
+              className="flex h-9 w-9 items-center justify-center rounded-xl border border-line bg-surface text-ink-secondary hover:bg-subtle hover:text-ink cursor-pointer"
             >
               {theme === 'light' ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />}
             </button>
@@ -154,66 +196,146 @@ export function LoginPage() {
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-6xl flex-1 space-y-5 px-4 py-6 sm:px-6">
-        {/* Header & BGH Status Strip */}
-        <div className="flex flex-col gap-3 rounded-2xl border border-line bg-surface p-4 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-center gap-2">
-            <h1 className="text-lg font-bold tracking-tight text-ink sm:text-xl">
-              Đăng nhập theo Phân quyền từ Server Trường
-            </h1>
-            <HelpPopover title="Luồng phân quyền giữa Server Trường & Web Hợp đồng" align="start">
-              <p>
-                1. Tại <strong>Server Trường ({isLocal ? 'localhost:8080' : '/school-portal'})</strong>, Admin (Cô) xem
-                danh mục Hiệu trưởng, Phó Hiệu trưởng, Trưởng phòng, Giảng viên... và chọn quyền cho từng người.
+      {/* Main Split Portal Container */}
+      <main className="mx-auto flex w-full max-w-6xl flex-1 items-center px-4 py-8 sm:px-6 lg:py-12">
+        <div className="grid w-full grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start">
+          {/* Left Column: Real Clean Login Form */}
+          <section className="rounded-3xl border border-line bg-surface p-6 shadow-sm sm:p-8 lg:col-span-5">
+            <div className="space-y-1.5">
+              <h1 className="text-xl font-bold tracking-tight text-ink sm:text-2xl">
+                Đăng nhập cổng hợp đồng
+              </h1>
+              <p className="text-xs leading-relaxed text-ink-secondary sm:text-sm">
+                Hệ thống tự động nhận diện vai trò đã được cấp và mở thẳng không gian làm việc tương ứng.
               </p>
-              <p>
-                2. Tại <strong>Web Hợp đồng này</strong>, người nào đã được phân quyền bấm <strong>Đăng nhập</strong> sẽ
-                mở thẳng ra đúng trang đảm nhiệm vai trò đó (và khóa các chức năng khác).
-              </p>
-            </HelpPopover>
-          </div>
+            </div>
 
-          <div className="flex flex-wrap items-center gap-2 text-xs">
-            <span
-              className={cn(
-                'rounded-full px-2.5 py-1 font-semibold',
-                backendOnline
-                  ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300'
-                  : 'bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-300',
+            <form onSubmit={(e) => void handleFormSubmit(e)} className="mt-6 space-y-4">
+              <div className="space-y-1.5">
+                <label htmlFor="login-id" className="block text-xs font-semibold text-ink">
+                  Mã viên chức hoặc Email trường
+                </label>
+                <Input
+                  id="login-id"
+                  type="text"
+                  autoComplete="username"
+                  value={identifier}
+                  onChange={(e) => {
+                    setIdentifier(e.target.value);
+                    setFormError(null);
+                  }}
+                  placeholder="VD: UED-KTIN-018 hoặc email@..."
+                  className="h-11 rounded-xl text-sm"
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <label htmlFor="login-pw" className="block text-xs font-semibold text-ink">
+                  Mật khẩu
+                </label>
+                <Input
+                  id="login-pw"
+                  type="password"
+                  autoComplete="current-password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="Nhập mật khẩu..."
+                  className="h-11 rounded-xl text-sm"
+                />
+              </div>
+
+              {/* Clean Live Destination Preview */}
+              {matchedAccount && matchedEffectiveRole && matchedEffectiveRole !== 'unassigned' && matchedEffectiveRole !== 'partner' && (
+                <div className="rounded-2xl border border-line bg-subtle/50 p-3.5 text-xs space-y-1.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-1.5 font-semibold text-ink">
+                      <UserCheck className="h-3.5 w-3.5 text-emerald-600" aria-hidden="true" />
+                      {matchedAccount.fullName}
+                    </span>
+                    <span
+                      className={cn(
+                        'rounded-full border px-2.5 py-0.5 text-[11px] font-semibold',
+                        ROLE_PILL_STYLES[matchedEffectiveRole as Exclude<UserRole, 'partner'>].cls,
+                      )}
+                    >
+                      {ROLE_PILL_STYLES[matchedEffectiveRole as Exclude<UserRole, 'partner'>].label}
+                    </span>
+                  </div>
+                  <p className="text-[11px] text-ink-secondary">
+                    Chuyển thẳng tới:{' '}
+                    <strong className="text-primary">
+                      {ROLE_PILL_STYLES[matchedEffectiveRole as Exclude<UserRole, 'partner'>].portal}
+                    </strong>
+                  </p>
+                </div>
               )}
-            >
-              {backendOnline ? 'Đã kết nối Server Trường' : 'Đồng bộ trực tuyến (Cloud)'}
-            </span>
-            <span className="rounded-full border border-line bg-subtle px-2.5 py-1 text-ink-secondary">
-              HT: <strong className="text-ink">{leadershipStatus.principalAvailable ? 'Có mặt' : 'Vắng'}</strong> • Phó
-              HT: <strong className="text-ink">{leadershipStatus.vicePrincipalAvailable ? 'Có mặt' : 'Vắng'}</strong>
-            </span>
-          </div>
-        </div>
 
-        {/* Staff Directory Login Table */}
-        <div className="overflow-hidden rounded-2xl border border-line bg-surface shadow-2xs">
-          {/* Filter & Search Bar */}
-          <div className="flex flex-col gap-3 border-b border-line bg-subtle/50 p-3.5 lg:flex-row lg:items-center lg:justify-between">
+              {formError && (
+                <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-3 text-xs text-red-800 dark:border-red-900 dark:bg-red-950/40 dark:text-red-300">
+                  {formError}
+                </div>
+              )}
+
+              <Button type="submit" size="lg" className="w-full rounded-xl">
+                <span>Đăng nhập vào trang làm việc</span>
+                <ArrowRight className="h-4 w-4" />
+              </Button>
+            </form>
+
+            {/* Partner OTP Separate Clean Box */}
+            <div className="mt-6 border-t border-line pt-5">
+              <div className="flex items-center justify-between gap-3 rounded-2xl border border-indigo-200/80 bg-indigo-50/50 p-3.5 dark:border-indigo-900 dark:bg-indigo-950/25">
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-indigo-600 text-white">
+                    <KeyRound className="h-4 w-4" />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-xs font-bold text-ink">Đối tác & Giảng viên thỉnh giảng</p>
+                    <p className="truncate text-[11px] text-ink-secondary">
+                      Xác thực bằng mã mời & OTP 6 số
+                    </p>
+                  </div>
+                </div>
+                <Button variant="outline" size="sm" onClick={handlePartnerPortal} className="shrink-0 rounded-xl">
+                  <span>Cổng OTP</span>
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </Button>
+              </div>
+            </div>
+          </section>
+
+          {/* Right Column: Clean, Airy Quick Role Selector (For Team & Instructor Testing) */}
+          <section className="space-y-4 lg:col-span-7">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <h2 className="text-base font-bold text-ink">
+                  Chọn nhanh tài khoản theo vai trò
+                </h2>
+                <p className="text-xs text-ink-secondary">
+                  Bấm vào bất kỳ cán bộ nào để vào thẳng trang giao diện được thiết kế riêng cho vai trò đó.
+                </p>
+              </div>
+            </div>
+
+            {/* Clean Role Filter Pills */}
             <div className="flex flex-wrap gap-1.5">
               {(
                 [
-                  ['assigned', `Đã được cấp quyền (${assignedCount})`],
+                  ['all', 'Tất cả vai trò'],
                   ['creator', 'Người tạo'],
                   ['reviewer', 'Thẩm định'],
-                  ['approver', 'Người duyệt (BGH)'],
-                  ['admin', 'Admin'],
-                  ['unassigned', `Chưa cấp quyền (${unassignedCount})`],
+                  ['approver', 'Ban Giám hiệu'],
+                  ['admin', 'Quản trị'],
                 ] as const
               ).map(([key, label]) => (
                 <button
                   key={key}
                   type="button"
-                  onClick={() => setRoleFilter(key)}
+                  onClick={() => setRoleTab(key)}
                   className={cn(
-                    'rounded-lg px-2.5 py-1.5 text-xs font-semibold transition-colors cursor-pointer',
-                    roleFilter === key
-                      ? 'bg-primary text-primary-foreground'
+                    'rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors cursor-pointer',
+                    roleTab === key
+                      ? 'bg-primary text-primary-foreground shadow-2xs'
                       : 'border border-line bg-surface text-ink-secondary hover:bg-subtle hover:text-ink',
                   )}
                 >
@@ -222,122 +344,65 @@ export function LoginPage() {
               ))}
             </div>
 
-            <div className="relative w-full lg:w-64">
-              <Search className="pointer-events-none absolute top-1/2 left-2.5 h-3.5 w-3.5 -translate-y-1/2 text-ink-muted" />
-              <input
-                type="search"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="Tìm tên, chức vụ, đơn vị..."
-                className="h-8 w-full rounded-lg border border-line bg-surface pr-3 pl-8 text-xs text-ink placeholder:text-ink-muted focus:border-primary focus:outline-none"
-              />
-            </div>
-          </div>
+            {/* Spacious Staff Cards Grid */}
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              {displayedQuickAccounts.map((u) => {
+                const effRole = getEffectiveRole(u);
+                if (effRole === 'unassigned' || effRole === 'partner') return null;
+                const roleCfg = ROLE_PILL_STYLES[effRole];
 
-          {/* Staff Rows */}
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead className="border-b border-line bg-subtle/30 text-xs text-ink-secondary">
-                <tr>
-                  <th className="px-4 py-3 font-semibold">Cán bộ / Định danh</th>
-                  <th className="px-4 py-3 font-semibold">Vị trí & Đơn vị công tác</th>
-                  <th className="px-4 py-3 font-semibold">Vai trò được Admin cấp</th>
-                  <th className="px-4 py-3 text-right font-semibold">Truy cập trang đảm nhiệm</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-line">
-                {filteredStaff.length === 0 ? (
-                  <tr>
-                    <td colSpan={4} className="px-4 py-8 text-center text-xs text-ink-muted">
-                      Không có cán bộ nào trong nhóm này. Bạn có thể mở{' '}
-                      <a
-                        href={schoolPortalUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="font-semibold text-primary underline"
-                      >
-                        Server Trường
-                      </a>{' '}
-                      để phân quyền.
-                    </td>
-                  </tr>
-                ) : (
-                  filteredStaff.map((u) => {
-                    const effRole = getEffectiveAssignedRole(u.id, u.role);
-                    const isUnassigned = effRole === 'unassigned';
-                    const roleText = isUnassigned
-                      ? 'Chưa được cấp quyền'
-                      : ROLE_META[effRole].label;
-
-                    return (
-                      <tr key={u.id} className="transition-colors hover:bg-subtle/40">
-                        <td className="px-4 py-3">
-                          <p className="text-xs font-bold text-ink sm:text-sm">{u.fullName}</p>
-                          <p className="mt-0.5 font-mono text-[11px] text-ink-muted">
-                            {u.employeeCode} • {u.email}
+                return (
+                  <button
+                    key={u.id}
+                    type="button"
+                    onClick={() => {
+                      setIdentifier(u.employeeCode);
+                      void enterStaffPortal(u.id);
+                    }}
+                    className="group flex flex-col justify-between gap-3 rounded-2xl border border-line bg-surface p-4 text-left shadow-2xs transition-all hover:border-primary/50 hover:shadow-md focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none cursor-pointer"
+                  >
+                    <div className="flex items-start justify-between gap-2.5">
+                      <div className="flex items-center gap-3 min-w-0">
+                        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-xs font-bold text-primary group-hover:bg-primary group-hover:text-primary-foreground transition-colors">
+                          {getInitials(u.fullName)}
+                        </span>
+                        <div className="min-w-0">
+                          <p className="line-clamp-1 text-sm font-semibold text-ink group-hover:text-primary transition-colors">
+                            {u.fullName}
                           </p>
-                        </td>
-                        <td className="px-4 py-3 text-xs">
-                          <p className="font-semibold text-ink">{u.title}</p>
-                          <p className="mt-0.5 text-ink-secondary">{u.unitName}</p>
-                        </td>
-                        <td className="px-4 py-3">
-                          <span
-                            className={cn(
-                              'inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-semibold',
-                              ROLE_BADGE_STYLES[effRole],
-                            )}
-                          >
-                            <Lock className="h-3 w-3 shrink-0" />
-                            <span>{roleText}</span>
-                          </span>
-                        </td>
-                        <td className="px-4 py-3 text-right whitespace-nowrap">
-                          {isUnassigned ? (
-                            <a
-                              href={schoolPortalUrl}
-                              target="_blank"
-                              rel="noreferrer"
-                              className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
-                            >
-                              Cấp quyền tại Server Trường
-                              <ExternalLink className="h-3 w-3" />
-                            </a>
-                          ) : (
-                            <Button size="sm" onClick={() => void handleStaffLogin(u.id)}>
-                              <span>Đăng nhập ({ROLE_META[effRole].shortLabel})</span>
-                              <ArrowRight className="h-3.5 w-3.5" />
-                            </Button>
-                          )}
-                        </td>
-                      </tr>
-                    );
-                  })
-                )}
-              </tbody>
-            </table>
-          </div>
-        </div>
+                          <p className="mt-0.5 font-mono text-[11px] text-ink-muted">
+                            {u.employeeCode}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
 
-        {/* External Partner OTP Bar */}
-        <div className="flex flex-col items-start justify-between gap-3 rounded-2xl border border-indigo-200 bg-indigo-50/50 p-4 sm:flex-row sm:items-center dark:border-indigo-900 dark:bg-indigo-950/30">
-          <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-indigo-600 text-white">
-              <KeyRound className="h-4 w-4" />
+                    <div className="flex items-center justify-between gap-2 border-t border-line/70 pt-2.5">
+                      <span className="flex items-center gap-1.5 truncate text-xs text-ink-secondary">
+                        <Building2 className="h-3.5 w-3.5 shrink-0 text-ink-muted" />
+                        <span className="truncate">{u.unitName}</span>
+                      </span>
+                      <span className={cn('shrink-0 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold', roleCfg.cls)}>
+                        {roleCfg.label}
+                      </span>
+                    </div>
+                  </button>
+                );
+              })}
             </div>
-            <div>
-              <p className="text-xs font-bold text-ink sm:text-sm">
-                Cổng Đối tác / Bên B (Giảng viên thỉnh giảng ngoài trường & Nhà thầu)
-              </p>
-              <p className="text-xs text-ink-secondary">
-                Không cần tài khoản nội bộ — xác thực bằng Mã liên kết mời (Token) và mã OTP 6 chữ số.
-              </p>
-            </div>
-          </div>
-          <Button variant="outline" size="sm" onClick={handlePartnerPortal}>
-            <span>Mở Cổng Đối tác (OTP)</span>
-            <ArrowRight className="h-3.5 w-3.5" />
-          </Button>
+
+            <p className="pt-1 text-xs text-ink-secondary">
+              Cần đổi quyền của cán bộ hoặc bật/tắt vắng mặt Ban Giám hiệu? Mở{' '}
+              <a
+                href={schoolPortalUrl}
+                target={isLocal ? '_blank' : undefined}
+                rel={isLocal ? 'noreferrer' : undefined}
+                className="font-semibold text-primary hover:underline"
+              >
+                Server Trường (Admin Phân quyền) ↗
+              </a>
+            </p>
+          </section>
         </div>
       </main>
     </div>

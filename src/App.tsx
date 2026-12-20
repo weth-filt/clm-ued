@@ -32,26 +32,9 @@ function RoleGuard({
   allowed: UserRole[];
   children: React.ReactNode;
 }) {
-  const { currentRole, roleLocked } = useClm();
+  const { currentRole } = useClm();
   if (!allowed.includes(currentRole)) {
-    return (
-      <div className="mx-auto max-w-lg rounded-2xl border border-red-200 bg-surface p-8 text-center shadow-sm dark:border-red-900">
-        <p className="text-xs font-bold tracking-wider text-red-600 uppercase">403 • Không đủ thẩm quyền</p>
-        <h2 className="mt-2 text-lg font-bold text-ink">Chức năng bị khóa theo vai trò được phân công</h2>
-        <p className="mt-2 text-xs leading-relaxed text-ink-secondary">
-          Tài khoản của bạn đang ở vai trò <strong>{ROLE_META[currentRole].label}</strong>
-          {roleLocked ? ' (đã khóa bởi Admin Trường)' : ''} nên không thể truy cập phân hệ của vai trò khác.
-        </p>
-        <div className="mt-5 flex justify-center gap-2">
-          <a
-            href={ROLE_META[currentRole].defaultRoute}
-            className="inline-flex items-center rounded-lg bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground hover:opacity-90"
-          >
-            Về không gian làm việc của tôi
-          </a>
-        </div>
-      </div>
-    );
+    return <Navigate to={ROLE_META[currentRole].defaultRoute} replace />;
   }
   return <>{children}</>;
 }
