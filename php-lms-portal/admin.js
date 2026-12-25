@@ -2,7 +2,7 @@
 const $=id=>document.getElementById(id);
 const base=document.querySelector('meta[name=clm-api]').content;
 const roles={unassigned:'Chưa cấp quyền',creator:'Người tạo hợp đồng',reviewer:'Người thẩm định hợp đồng',approver:'Người duyệt hợp đồng',manager:'Người quản lý hệ thống',partner:'Đối tác',admin:'Admin'};
-let token=sessionStorage.getItem('clm_admin_token')||'',data={accounts:[],departments:[],categories:[],events:[],permissionPolicy:{}},tab='accounts',page=1,submitModal=null;
+let token=sessionStorage.getItem('clm_admin_token')||'',data={accounts:[],departments:[],categories:[],events:[],permissionPolicy:{}},tab='accounts',page=1,submitModal=null,openMenuEl=null,openMenuBtn=null;
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const option=(value,name,selected=false)=>'<option value="'+esc(value)+'"'+(selected?' selected':'')+'>'+esc(name)+'</option>';
 const active=a=>Boolean(a.assignment&&a.assignment.assignedRole!=='unassigned'&&a.assignment.active!==false);
@@ -18,7 +18,7 @@ async function api(path,method='GET',payload){
  if(!res.ok){if(res.status===401&&path!=='/auth/login'){clearSession();}throw Error(result.message||'Lỗi HTTP '+res.status);}
  return result;
 }
-function clearSession(){token='';sessionStorage.removeItem('clm_admin_token');$('loginView').hidden=false;$('workspace').hidden=true;$('navigation').hidden=true;$('headerTitle').textContent='Đăng nhập quản trị';if($('modal').open)$('modal').close();}
+function clearSession(){closeActionMenu();token='';sessionStorage.removeItem('clm_admin_token');$('loginView').hidden=false;$('workspace').hidden=true;$('navigation').hidden=true;$('headerTitle').textContent='Đăng nhập quản trị';if($('modal').open)$('modal').close();}
 async function refresh(){data=await api('/admin/accounts');$('loginView').hidden=true;$('workspace').hidden=false;$('navigation').hidden=false;$('adminName').textContent='Admin: '+data.adminName;buildFilters();render();}
 const filter=()=>Object.fromEntries(new FormData($('filters')));
 function buildFilters(){
@@ -29,6 +29,7 @@ function buildFilters(){
 }
 function changeTab(next){tab=next;page=1;$('filters').reset();buildFilters();render();}
 function render(){
+ closeActionMenu();
  const titles={accounts:'Quản lý tài khoản',permissions:'Phân quyền sử dụng hệ thống CLM',history:'Lịch sử cấp quyền'};
  $('pageTitle').textContent=titles[tab];$('headerTitle').textContent=titles[tab];$('createBtn').hidden=tab!=='accounts';
  document.querySelectorAll('[data-tab]').forEach(el=>el.classList.toggle('active',el.dataset.tab===tab));
@@ -42,7 +43,7 @@ function render(){
  rows.forEach((a,i)=>{
   if(tab==='accounts'&&last!==a.unitName){last=a.unitName;html+='<tr class="group"><td colspan="8">'+esc(last)+'<small>'+data.accounts.filter(x=>x.unitName===last).length+' tài khoản</small></td></tr>';}
   const root=a.id==='cb-admin-co';let cols;
-  if(tab==='accounts')cols=[start+i+1,esc(a.employeeCode),esc(a.unitName),esc(a.fullName),esc(a.username),esc(roles[role(a)]||role(a)),badge(status(a),a.status==='locked'?'bad':'good'),root?'Tài khoản hệ thống':'<div class="row-actions">'+button('Sửa','edit',a.id)+button('Cấp quyền','permission',a.id,'primary')+button(a.status==='locked'?'Mở khóa':'Khóa',a.status==='locked'?'unlock':'lock',a.id)+button('Xóa','delete',a.id,'danger')+'</div>'];
+  if(tab==='accounts')cols=[start+i+1,esc(a.employeeCode),esc(a.unitName),esc(a.fullName),esc(a.username),esc(roles[role(a)]||role(a)),badge(status(a),a.status==='locked'?'bad':'good'),root?'Tài khoản hệ thống':'<div class="row-actions">'+button('Cấp quyền','permission',a.id,'primary')+'<span class="action-divider" aria-hidden="true"></span><button type="button" class="menu-trigger" aria-haspopup="menu" aria-expanded="false" data-menu-id="'+esc(a.id)+'">Tác vụ <span class="menu-caret" aria-hidden="true">▾</span></button></div>'];
   else if(tab==='permissions'){const scope=active(a)?(role(a)==='partner'?'Hợp đồng của đối tác':(a.assignment.unitIds||[]).map(id=>data.departments.find(d=>d.id===id)?.name||id).join(', ')+' · '+(a.assignment.categories||[]).join(', ')):'—';cols=[start+i+1,esc(a.unitName),esc(a.fullName),esc(roles[role(a)]||role(a))+(active(a)&&!root?'<span class="permission-count">'+(a.effectivePermissions?.length||0)+' quyền · '+(a.assignment?.extraPermissions?.length||0)+' bổ sung</span>':''),esc(scope),badge(permStatus(a),active(a)?'good':a.assignment?.revokedAt?'bad':''),root?'—':button(active(a)?'Chỉnh sửa quyền':'Cấp quyền','permission',a.id,active(a)?'':'primary')];}
   else cols=[start+i+1,esc(new Date(a.timestamp).toLocaleString('vi-VN')),esc(a.actor),esc(a.account),esc(a.action),esc(roles[a.before]||a.before),esc(roles[a.after]||a.after),esc(a.reason)];
   html+='<tr>'+cols.map(v=>'<td>'+v+'</td>').join('')+'</tr>';
@@ -152,7 +153,46 @@ $('logout').onclick=async()=>{try{await api('/auth/logout','POST');}finally{clea
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>changeTab(b.dataset.tab));
 $('filters').oninput=()=>{page=1;render();};$('filters').onreset=()=>setTimeout(()=>{page=1;render();},0);
 $('prev').onclick=()=>{page--;render();};$('next').onclick=()=>{page++;render();};
-$('createBtn').onclick=()=>accountModal();$('dataTable').onclick=e=>{const b=e.target.closest('button[data-action]');if(!b)return;const a=data.accounts.find(x=>x.id===b.dataset.id);if(!a)return;if(b.dataset.action==='edit')accountModal(a);else if(b.dataset.action==='permission')permissionModal(a);else confirmAction(a,b.dataset.action);};
+function closeActionMenu(){
+ if(openMenuEl){openMenuEl.remove();openMenuEl=null;}
+ if(openMenuBtn){openMenuBtn.setAttribute('aria-expanded','false');openMenuBtn=null;}
+}
+function toggleActionMenu(btn,a){
+ if(openMenuBtn===btn){closeActionMenu();return;}
+ closeActionMenu();
+ const menu=document.createElement('div');
+ menu.className='row-menu';
+ menu.setAttribute('role','menu');
+ const lockAction=a.status==='locked'?'unlock':'lock';
+ const lockLabel=a.status==='locked'?'Mở khóa tài khoản':'Khóa tài khoản';
+ menu.innerHTML=
+  '<button type="button" role="menuitem" data-action="edit" data-id="'+esc(a.id)+'">Sửa thông tin</button>'+
+  '<button type="button" role="menuitem" data-action="'+lockAction+'" data-id="'+esc(a.id)+'">'+lockLabel+'</button>'+
+  '<hr>'+
+  '<button type="button" role="menuitem" class="danger-item" data-action="delete" data-id="'+esc(a.id)+'">Xóa tài khoản</button>';
+ document.body.appendChild(menu);
+ const rect=btn.getBoundingClientRect(),mRect=menu.getBoundingClientRect();
+ const top=(rect.bottom+6+mRect.height>window.innerHeight&&rect.top-6-mRect.height>8)?rect.top-mRect.height-6:rect.bottom+6;
+ const left=Math.max(8,Math.min(rect.right-mRect.width,window.innerWidth-mRect.width-8));
+ menu.style.top=top+'px';
+ menu.style.left=left+'px';
+ menu.onclick=e=>{
+  const item=e.target.closest('button[data-action]');
+  if(!item)return;
+  closeActionMenu();
+  if(item.dataset.action==='edit')accountModal(a);
+  else confirmAction(a,item.dataset.action);
+ };
+ btn.setAttribute('aria-expanded','true');
+ openMenuEl=menu;openMenuBtn=btn;
+}
+document.addEventListener('click',e=>{
+ if(openMenuEl&&!openMenuEl.contains(e.target)&&(!openMenuBtn||!openMenuBtn.contains(e.target)))closeActionMenu();
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeActionMenu();});
+window.addEventListener('scroll',closeActionMenu,true);
+window.addEventListener('resize',closeActionMenu);
+$('createBtn').onclick=()=>accountModal();$('dataTable').onclick=e=>{const m=e.target.closest('button[data-menu-id]');if(m){const a=data.accounts.find(x=>x.id===m.dataset.menuId);if(a)toggleActionMenu(m,a);return;}const b=e.target.closest('button[data-action]');if(!b)return;closeActionMenu();const a=data.accounts.find(x=>x.id===b.dataset.id);if(!a)return;if(b.dataset.action==='edit')accountModal(a);else if(b.dataset.action==='permission')permissionModal(a);else confirmAction(a,b.dataset.action);};
 $('closeModal').onclick=$('cancelModal').onclick=()=>$('modal').close();
 $('modalForm').onsubmit=async e=>{e.preventDefault();$('modalSubmit').disabled=true;try{await submitModal(new FormData(e.target));$('modal').close();await refresh();notice('Đã lưu thay đổi.',true);}catch(err){if($('modal').open){$('modalError').hidden=false;$('modalError').textContent=err.message;}else notice(err.message);}finally{$('modalSubmit').disabled=false;}};
 if(token)refresh().catch(err=>notice(err.message));
