@@ -1,21 +1,17 @@
 <?php
 declare(strict_types=1);
+session_start();
 require_once __DIR__ . '/api_client.php';
-
-$staffId = trim((string) ($_POST['staff_id'] ?? $_GET['staff_id'] ?? ''));
-if ($staffId === '') {
-    http_response_code(400);
-    echo 'Thieu ma can bo (staff_id) tu phien LMS.';
-    exit;
+// Integrator: populate staff_id only after successful authentication on the real LMS.
+// Do not read a caller-supplied staff_id from GET or POST.
+$staffId = (string) ($_SESSION['staff_id'] ?? '');
+$key = getenv('CLM_LMS_SERVICE_KEY') ?: '';
+if ($staffId === '' || $key === '') {
+    http_response_code(403); echo 'Cần phiên đăng nhập LMS đã xác thực và cấu hình khóa tích hợp.'; exit;
 }
-
-$resp = clm_create_sso_launch($staffId);
-if (empty($resp['success']) || empty($resp['ssoToken'])) {
-    http_response_code(502);
-    echo 'Khong the tao SSO token sang CLM-UED: ' . htmlspecialchars((string) ($resp['message'] ?? 'Unknown error'));
-    exit;
+$r = clm_http_request('POST', '/api/sso/launch-token', ['staffId'=>$staffId,'source'=>'php-school-server'], ['X-CLM-LMS-Key: ' . $key]);
+if (empty($r['data']['ssoToken'])) {
+    http_response_code($r['status']); echo htmlspecialchars((string)($r['data']['message'] ?? 'Không thể mở CLM.'), ENT_QUOTES, 'UTF-8'); exit;
 }
-
-$targetUrl = rtrim(CLM_WEB_BASE, '/') . '/?sso_token=' . urlencode((string) $resp['ssoToken']);
-header('Location: ' . $targetUrl, true, 302);
+header('Location: ' . rtrim(CLM_WEB_BASE, '/') . '/?sso_token=' . urlencode((string)$r['data']['ssoToken']), true, 302);
 exit;

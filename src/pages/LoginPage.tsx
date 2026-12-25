@@ -36,6 +36,7 @@ const ROLE_PILL_STYLES: Record<Exclude<AssignableRole, 'unassigned' | 'partner'>
     portal: 'Cổng Điều hành & Phê duyệt',
     cls: 'border-amber-300 bg-amber-50 text-amber-900 dark:border-amber-800 dark:bg-amber-950/60 dark:text-amber-200',
   },
+  manager: {label:'Quản lý hệ thống',portal:'Cổng cấu hình nghiệp vụ',cls:'border-blue-200 bg-blue-50 text-blue-800'},
   admin: {
     label: 'Quản trị viên',
     portal: 'Trung tâm Quản trị Hệ thống',
@@ -56,6 +57,7 @@ export function LoginPage() {
     users,
     roleAssignments,
     loginAsStaff,
+    loginWithCredentials,
     loginAsRole,
     theme,
     toggleTheme,
@@ -63,7 +65,7 @@ export function LoginPage() {
   const navigate = useNavigate();
 
   const internalStaff = useMemo(
-    () => users.filter((u) => u.role !== 'partner'),
+    () => users.filter((u) => u.role !== 'partner' && u.role !== 'admin'),
     [users],
   );
 
@@ -73,7 +75,7 @@ export function LoginPage() {
   };
 
   const assignedStaff = useMemo(
-    () => internalStaff.filter((u) => getEffectiveRole(u) !== 'unassigned'),
+    () => internalStaff.filter((u) => getEffectiveRole(u) !== 'unassigned' && u.status==='active' && !u.managedAccount && getEffectiveRole(u)!=='manager'),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [internalStaff, roleAssignments],
   );
@@ -82,7 +84,7 @@ export function LoginPage() {
     assignedStaff.find((u) => getEffectiveRole(u) === 'creator') ?? assignedStaff[0];
 
   const [identifier, setIdentifier] = useState<string>(defaultStaff?.employeeCode ?? 'UED-KTIN-018');
-  const [password, setPassword] = useState<string>('ued@2026');
+  const [password, setPassword] = useState<string>('');
   const [formError, setFormError] = useState<string | null>(null);
   const [roleTab, setRoleTab] = useState<'all' | 'creator' | 'reviewer' | 'approver' | 'admin'>('all');
 
@@ -95,6 +97,7 @@ export function LoginPage() {
     return (
       internalStaff.find(
         (u) =>
+          u.username?.toLowerCase() === q ||
           u.employeeCode.toLowerCase() === q ||
           u.email.toLowerCase() === q ||
           u.id.toLowerCase() === q,
@@ -130,9 +133,8 @@ export function LoginPage() {
       return;
     }
 
-    if (!matchedAccount) {
-      setFormError('Không tìm thấy tài khoản khớp Mã viên chức hoặc Email này. Bạn có thể bấm chọn nhanh tài khoản mẫu bên phải.');
-      return;
+    if (!matchedAccount || matchedAccount.managedAccount || matchedEffectiveRole==='manager') {
+      try { const r=await loginWithCredentials(identifier,password); if(r!=='admin')navigate(ROLE_META[r].defaultRoute); } catch(err){setFormError(err instanceof Error ? err.message : 'Đăng nhập thất bại.');} return;
     }
 
     if (matchedEffectiveRole === 'unassigned') {
@@ -325,7 +327,6 @@ export function LoginPage() {
                   ['creator', 'Người tạo'],
                   ['reviewer', 'Thẩm định'],
                   ['approver', 'Ban Giám hiệu'],
-                  ['admin', 'Quản trị'],
                 ] as const
               ).map(([key, label]) => (
                 <button

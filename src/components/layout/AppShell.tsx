@@ -94,6 +94,7 @@ const WORKSPACE_META: Record<
       'Tra cứu báo cáo tổng hợp toàn trường và đồng bộ hợp đồng sang chuẩn HEMIS V2.0.',
     ],
   },
+  manager: { portalTitle: 'Quản lý hệ thống', roleChip: 'Quản lý hệ thống', chipClass: 'border-blue-200 bg-blue-50 text-blue-800', topBorderClass: 'border-t-[3px] border-t-blue-700', guideTitle: 'Cấu hình nghiệp vụ', bullets: ['Quản lý mẫu hợp đồng và ma trận phê duyệt theo phân quyền.'] },
   admin: {
     portalTitle: 'Trung tâm Quản trị Hệ thống',
     roleChip: 'Quản trị viên',
@@ -103,7 +104,7 @@ const WORKSPACE_META: Record<
     guideTitle: 'Không gian Quản trị Hệ thống',
     bullets: [
       'Kết nối Kho Nhân sự độc lập chuẩn HEMIS và phân công vai trò thực thi cho từng cán bộ.',
-      'Cấu hình điều khoản cố định, trường động cho các mẫu hợp đồng và ma trận ngưỡng duyệt.',
+      'Chỉ quản lý tài khoản và phân quyền.',
       'Giám sát sổ nhật ký hệ thống (Audit Log SHA-256).',
     ],
   },
@@ -133,6 +134,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const {
     currentRole,
     currentUser,
+    can,
     logout,
     theme,
     toggleTheme,
@@ -167,7 +169,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     (o) => o.status === 'overdue' || o.status === 'due_soon',
   ).length;
 
-  const navItems: NavItem[] = React.useMemo(() => {
+  const allNavItems: NavItem[] = React.useMemo(() => {
     switch (currentRole) {
       case 'creator':
         return [
@@ -215,22 +217,26 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         ];
       case 'admin':
         return [
-          { label: 'Tổng quan', to: '/admin/overview', icon: LayoutDashboard },
-          { label: 'Nhân sự & Vai trò', to: '/admin/users', icon: Users },
-          { label: 'Mẫu hợp đồng', to: '/admin/templates', icon: SlidersHorizontal },
-          { label: 'Ma trận duyệt', to: '/admin/approval-matrix', icon: GitBranch },
-          { label: 'Nhật ký hệ thống', to: '/admin/audit-logs', icon: Activity },
+          { label: 'Quản lý tài khoản', to: '/admin/users', icon: Users },
+          { label: 'Phân quyền', to: '/admin/permissions', icon: ShieldCheck },
+          { label: 'Lịch sử cấp quyền', to: '/admin/audit-logs', icon: Activity },
+        ];
+      case 'manager':
+        return [
+          { label: 'Mẫu hợp đồng', to: '/manager/templates', icon: SlidersHorizontal },
+          { label: 'Ma trận duyệt', to: '/manager/approval-matrix', icon: GitBranch },
         ];
       default:
         return [];
     }
   }, [currentRole, pendingReviewCount, pendingApprovalCount, alertObligationCount]);
 
+  const navItems=allNavItems.filter(item=>item.to==='/obligations'?can('milestone.read'):item.to==='/reports'?can('report.read'):true);
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const q = quickSearch.trim();
     if (!q) return;
-    if (currentRole === 'approver') {
+    if (currentRole === 'approver'&&can('report.read')) {
       navigate(`/reports?q=${encodeURIComponent(q)}`);
     } else if (currentRole === 'admin') {
       navigate(`/admin/audit-logs?q=${encodeURIComponent(q)}`);

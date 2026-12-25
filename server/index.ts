@@ -1,12 +1,15 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
+import { registerAccountApi, accountProfiles, getSession, issueTrustedSession, ROOT_ID } from './adminAccounts';
+import { hasPermission } from '../src/auth/permissions';
 import express from 'express';
 import cors from 'cors';
 import { createInitialClmState, type ClmDatabaseState } from './seedClmData';
 import { ROLE_META, STATUS_META } from '../src/mock/data';
 import type {
   Contract,
+  ContractObligation,
   ContractTemplate,
   Department,
   UserProfile,
@@ -19,6 +22,7 @@ import type {
   HrUnitSummary,
 } from '../src/types/dynamic';
 
+const ALLOW_DEMO=process.env.CLM_ALLOW_LEGACY_DEMO==='1';
 const PORT = Number(process.env.CLM_API_PORT || 4000);
 const FRONTEND_URL = process.env.CLM_FRONTEND_URL || 'http://localhost:5173';
 const PHP_PORTAL_URL = process.env.PHP_PORTAL_URL || 'http://localhost:8080';
@@ -193,12 +197,10 @@ async function fetchExternalHrSnapshot(): Promise<{
     let assignmentChanged = false;
     for (const s of staffData.staff) {
       if (!db.roleAssignments[s.Id]) {
-        const inferredRole: UserRole =
+        const inferredRole: AssignableRole =
           s.Id === 'cb-admin-co'
             ? 'admin'
-            : s.CHUC_VU_ID === 'cv-ht' || s.CHUC_VU_ID === 'cv-pht'
-              ? 'approver'
-              : 'creator';
+            : 'unassigned';
         db.roleAssignments[s.Id] = {
           staffId: s.Id,
           assignedRole: inferredRole,
@@ -251,7 +253,7 @@ async function fetchExternalHrSnapshot(): Promise<{
 function buildUsersFromHr(hrStaff: HrStaffSummary[]): UserProfile[] {
   const mapped: UserProfile[] = hrStaff.map((s) => {
     const assign = db.roleAssignments[s.Id];
-    const rawRole: AssignableRole = s.Id === 'cb-admin-co' ? 'admin' : assign?.assignedRole ?? 'creator';
+    const rawRole: AssignableRole = s.Id === 'cb-admin-co' ? 'admin' : assign?.assignedRole ?? 'unassigned';
     const isUnassigned = rawRole === 'unassigned';
     const role: UserRole = isUnassigned ? 'creator' : rawRole;
     return {
@@ -264,13 +266,13 @@ function buildUsersFromHr(hrStaff: HrStaffSummary[]): UserProfile[] {
       unitId: s.MA_PHONG_BAN,
       unitName: s.unitName,
       title: `${s.positionLabel} (${s.degreeLabel})`,
-      status: isUnassigned ? 'locked' : 'active',
+      status: 'active',
       lastLogin: assign?.assignedAt || new Date().toISOString(),
     };
   });
 
   // Always retain Cô Admin account as system fallback even when HR store has been cleared to 0 rows
-  if (!mapped.some((u) => u.id === db.fallbackAdminUser.id || u.role === 'admin')) {
+  if (!mapped.some((u) => u.id === db.fallbackAdminUser.id)) {
     mapped.unshift({
       ...db.fallbackAdminUser,
       role: 'admin',
@@ -278,7 +280,7 @@ function buildUsersFromHr(hrStaff: HrStaffSummary[]): UserProfile[] {
     });
   }
 
-  return mapped;
+  return accountProfiles(db, mapped);
 }
 
 function buildDepartmentsFromHr(hrUnits: HrUnitSummary[], hrStaff: HrStaffSummary[]): Department[] {
@@ -462,16 +464,77 @@ async function pushContractToHemis(
 const app = express();
 app.use(cors());
 app.use(express.json({ limit: '10mb' }));
+registerAccountApi(app, db, async () => {
+  const hr = await fetchExternalHrSnapshot();
+  return {users: buildUsersFromHr(hr.staff), departments: buildDepartmentsFromHr(hr.units, hr.staff)};
+}, () => saveState(db));
+
+// The old school administration routes must not bypass the dedicated authenticated portal.
+app.use('/api/admin', (req, res) => {
+  res.status(403).json({success:false,message:'Sử dụng cổng quản trị tài khoản mới.'});
+});
+app.use('/api', (req, res, next) => {
+  const session=getSession(req,db);
+  const claimed=String(req.headers['x-clm-actor-id']||'');
+  const claimedRole=String(req.headers['x-clm-role']||'');
+  if (req.get('authorization') && !session) {res.status(401).json({success:false,message:'Phiên đăng nhập đã hết hạn hoặc quyền đã thay đổi.'});return;}
+  if(session){
+    req.headers['x-clm-role']=session.role;
+    req.headers['x-clm-actor-id']=session.id;
+    req.headers['x-clm-role-locked']='true';
+    if(session.role==='admin' && req.path!=='/clm/bootstrap'){
+      res.status(403).json({success:false,message:'Admin không có quyền nghiệp vụ hợp đồng.'});return;
+    }
+  } else if (req.path==='/clm/bootstrap' && (claimedRole==='admin'||claimedRole==='manager'||claimed===ROOT_ID||db.accounts?.[claimed])) {
+    res.status(401).json({success:false,message:'Yêu cầu phiên xác thực hợp lệ.'});return;
+  } else if (req.path==='/sso/exchange'||req.path==='/clm/bootstrap') {
+    // bootstrap is sanitized for unauthenticated callers below.
+  } else if (req.path==='/sso/launch-token'||req.path==='/lms/contracts-feed') {
+    const trustedKey=process.env.CLM_LMS_SERVICE_KEY;
+    if(!ALLOW_DEMO&&(!trustedKey||req.get('x-clm-lms-key')!==trustedKey)){res.status(401).json({success:false,message:'Tích hợp LMS chưa xác thực.'});return;}
+  } else if(!ALLOW_DEMO||claimedRole==='admin'||claimedRole==='manager'||claimed===ROOT_ID||db.accounts?.[claimed]){
+    res.status(401).json({success:false,message:'Yêu cầu đăng nhập có xác thực.'});return;
+  }
+  next();
+});
+function inScope(req:express.Request, contract:Contract){
+  const session=getSession(req,db);
+  if(!session)return true; // legacy/demo routes retained for existing non-managed staff
+  const grant=db.roleAssignments[session.id];
+  if(session.role==='admin'||session.role==='partner')return false;
+  if(grant?.unitIds?.length&&!grant.unitIds.includes(contract.unitId))return false;
+  if(grant?.categories?.length&&!grant.categories.includes(contract.category))return false;
+  if(session.role==='creator')return contract.creatorId===session.id;
+  if(session.role==='reviewer')return contract.reviewerId===session.id;
+  if(session.role==='approver')return contract.approverId===session.id;
+  return false; // system manager configures templates/workflow, not individual contracts
+}
+
+function granted(req:express.Request,id:string) {
+  const session=getSession(req,db);
+  const role=session?.role??(ALLOW_DEMO?req.get('x-clm-role') as UserRole|undefined:undefined);
+  if(!role)return false;
+  if(!Object.prototype.hasOwnProperty.call(ROLE_META,role))return false;
+  const actorId=session?.id??req.get('x-clm-actor-id')??'';
+  return hasPermission(role,db.roleAssignments[actorId],id);
+}
+function requirePermission(id:string){
+  return (req:express.Request,res:express.Response,next:express.NextFunction)=>{
+    if(!granted(req,id)){res.status(403).json({success:false,message:'Tài khoản chưa được cấp quyền nghiệp vụ này.'});return;}
+    next();
+  };
+}
+
 
 function requireRoleHeader(allowed: UserRole[]) {
   return (req: express.Request, res: express.Response, next: express.NextFunction) => {
     const roleHeader = req.headers['x-clm-role'] as UserRole | undefined;
     const lockedHeader = req.headers['x-clm-role-locked'];
-    if (roleHeader && !allowed.includes(roleHeader)) {
+    if (!roleHeader || !allowed.includes(roleHeader)) {
       res.status(403).json({
         success: false,
         code: 'ROLE_LOCKED_FORBIDDEN',
-        message: `Vai trò "${ROLE_META[roleHeader]?.shortLabel ?? roleHeader}" ${lockedHeader === 'true' ? '(đã khóa theo phân công Admin)' : ''} không có quyền thực hiện thao tác này.`,
+        message: `Vai trò "${(roleHeader ? ROLE_META[roleHeader]?.shortLabel : undefined) ?? roleHeader ?? 'Chưa xác thực'}" ${lockedHeader === 'true' ? '(đã khóa theo phân công Admin)' : ''} không có quyền thực hiện thao tác này.`,
       });
       return;
     }
@@ -480,26 +543,31 @@ function requireRoleHeader(allowed: UserRole[]) {
 }
 
 // 1. Bootstrap full dynamic CLM state
-app.get('/api/clm/bootstrap', async (_req, res) => {
+app.get('/api/clm/bootstrap', async (req, res) => {
   const hr = await fetchExternalHrSnapshot();
   const users = buildUsersFromHr(hr.staff);
   const departments = buildDepartmentsFromHr(hr.units, hr.staff);
 
+  const session=getSession(req,db);
+  const isAdmin=session?.role==='admin';
+  const anonymous=!session&&!ALLOW_DEMO;
+  const visibleContracts=isAdmin||anonymous?[]:db.contracts.filter(c=>inScope(req,c));
+  const visibleIds=new Set(visibleContracts.map(c=>c.id));
   res.json({
-    departments,
-    users,
-    hrStaff: hr.staff,
-    hrUnits: hr.units,
-    roleAssignments: db.roleAssignments,
+    departments: anonymous?[]:departments,
+    users: anonymous?[]:users,
+    hrStaff: anonymous?[]:hr.staff,
+    hrUnits: anonymous?[]:hr.units,
+    roleAssignments: anonymous?{}:db.roleAssignments,
     leadershipStatus: db.leadershipStatus,
     hrSourceConfig: db.hrSourceConfig,
-    templates: db.templates,
-    contracts: db.contracts,
-    obligations: db.obligations,
-    approvalMatrix: db.approvalMatrix,
-    auditLogs: db.auditLogs,
-    notifications: db.notifications,
-    hemisSyncLogs: db.hemisSyncLogs,
+    templates: isAdmin||anonymous?[]:db.templates.filter(t=>!session||!db.roleAssignments[session.id]?.categories?.length||db.roleAssignments[session.id].categories!.includes(t.category)),
+    contracts: visibleContracts,
+    obligations: (!session&&ALLOW_DEMO)||granted(req,'milestone.read')?db.obligations.filter(o=>visibleIds.has(o.contractId)):[],
+    approvalMatrix: isAdmin||anonymous?[]:db.approvalMatrix,
+    auditLogs: isAdmin||anonymous||session?[]:db.auditLogs,
+    notifications: isAdmin||anonymous?[]:db.notifications,
+    hemisSyncLogs: isAdmin||anonymous||!granted(req,'hemis.sync')?[]:db.hemisSyncLogs.filter(l=>!!l.contractId&&visibleIds.has(l.contractId)),
     hemisDanhMucCount: Object.keys(db.hemisDanhMucCache).length,
   });
 });
@@ -530,7 +598,8 @@ app.post('/api/sso/launch-token', async (req, res) => {
 
   const assignment = db.roleAssignments[resolvedStaffId];
   const rawRole: AssignableRole =
-    resolvedStaffId === 'cb-admin-co' ? 'admin' : assignment?.assignedRole ?? 'creator';
+    resolvedStaffId === ROOT_ID ? 'admin' : assignment?.assignedRole ?? 'unassigned';
+  if (rawRole==='admin'||rawRole==='manager'||db.accounts?.[resolvedStaffId]) {res.status(403).json({success:false,message:'Tài khoản này cần đăng nhập bằng thông tin xác thực CLM.'});return;}
   if (rawRole === 'unassigned') {
     res.status(403).json({
       success: false,
@@ -577,13 +646,12 @@ app.post('/api/sso/exchange', async (req, res) => {
   SSO_TOKENS.delete(String(ssoToken));
   const hr = await fetchExternalHrSnapshot();
   const users = buildUsersFromHr(hr.staff);
-  const user =
-    users.find((u) => u.id === session.staffId) ??
-    (session.staffId === db.fallbackAdminUser.id ? db.fallbackAdminUser : users[0]);
+  const user = users.find(u=>u.id===session.staffId);
+  if(!user||user.status==='locked'||db.accounts?.[session.staffId]){res.status(403).json({success:false,message:'Tài khoản không còn hợp lệ.'});return;}
 
-  const rawExchangeRole = db.roleAssignments[session.staffId]?.assignedRole ?? session.assignedRole;
-  const finalRole: UserRole =
-    rawExchangeRole === 'unassigned' ? session.assignedRole : rawExchangeRole;
+  const rawExchangeRole = db.roleAssignments[session.staffId]?.assignedRole ?? 'unassigned';
+  if(rawExchangeRole==='unassigned'||rawExchangeRole==='admin'||rawExchangeRole==='manager'){res.status(403).json({success:false,message:'Quyền không còn hiệu lực.'});return;}
+  const finalRole: UserRole=rawExchangeRole;
 
   appendAudit(
     user.fullName,
@@ -602,6 +670,7 @@ app.post('/api/sso/exchange', async (req, res) => {
     assignedRole: finalRole,
     roleLocked: session.roleLocked,
     authSource: 'php_lms_sso',
+    token: issueTrustedSession(session.staffId),
   });
 });
 
@@ -635,7 +704,7 @@ app.get('/api/hr/proxy-staff', async (_req, res) => {
   const hr = await fetchExternalHrSnapshot();
   const list = hr.staff.map((s) => {
     const assign = db.roleAssignments[s.Id];
-    const role: AssignableRole = s.Id === 'cb-admin-co' ? 'admin' : assign?.assignedRole ?? 'creator';
+    const role: AssignableRole = s.Id === 'cb-admin-co' ? 'admin' : assign?.assignedRole ?? 'unassigned';
     return {
       ...s,
       assignedRole: role,
@@ -955,7 +1024,12 @@ app.post('/api/admin/hr/sync-catalogs', requireRoleHeader(['admin']), async (_re
 });
 
 // 5. Dynamic Templates CRUD
-app.post('/api/templates', requireRoleHeader(['admin']), (req, res) => {
+function allowedCategory(req:express.Request,category:string){
+  const session=getSession(req,db);
+  const granted=session?db.roleAssignments[session.id]?.categories:undefined;
+  return session?.role==='manager'&&(!granted?.length||granted.includes(category));
+}
+app.post('/api/templates', requireRoleHeader(['manager']), (req, res) => {
   const payload = req.body as Partial<ContractTemplate>;
   const id = payload.id || `tpl-${Date.now()}`;
   const created: ContractTemplate = {
@@ -975,6 +1049,7 @@ app.post('/api/templates', requireRoleHeader(['admin']), (req, res) => {
     fixedClauses: payload.fixedClauses ?? [],
     dynamicFields: payload.dynamicFields ?? [],
   };
+  if(!allowedCategory(req,created.category)){res.status(403).json({success:false,message:'Loại hợp đồng ngoài phạm vi.'});return;}
   db.templates.push(created);
   appendAudit(
     created.updatedBy,
@@ -989,7 +1064,7 @@ app.post('/api/templates', requireRoleHeader(['admin']), (req, res) => {
   res.status(201).json({ success: true, template: created });
 });
 
-app.put('/api/templates/:id', requireRoleHeader(['admin']), (req, res) => {
+app.put('/api/templates/:id', requireRoleHeader(['manager']), (req, res) => {
   const { id } = req.params;
   const idx = db.templates.findIndex((t) => t.id === id);
   if (idx < 0) {
@@ -1001,6 +1076,7 @@ app.put('/api/templates/:id', requireRoleHeader(['admin']), (req, res) => {
     ...req.body,
     updatedAt: new Date().toISOString().slice(0, 10),
   };
+  if(!allowedCategory(req,db.templates[idx].category)||!allowedCategory(req,updated.category)){res.status(403).json({success:false,message:'Loại hợp đồng ngoài phạm vi.'});return;}
   db.templates[idx] = updated;
   appendAudit(
     String(updated.updatedBy || 'Admin Trường (Cô)'),
@@ -1015,13 +1091,14 @@ app.put('/api/templates/:id', requireRoleHeader(['admin']), (req, res) => {
   res.json({ success: true, template: updated });
 });
 
-app.delete('/api/templates/:id', requireRoleHeader(['admin']), (req, res) => {
+app.delete('/api/templates/:id', requireRoleHeader(['manager']), requirePermission('template.delete'), (req, res) => {
   const { id } = req.params;
   const existing = db.templates.find((t) => t.id === id);
   if (!existing) {
     res.status(404).json({ success: false, message: 'Không tìm thấy mẫu hợp đồng.' });
     return;
   }
+  if(!allowedCategory(req,existing.category)){res.status(403).json({success:false,message:'Loại hợp đồng ngoài phạm vi.'});return;}
   db.templates = db.templates.filter((t) => t.id !== id);
   appendAudit(
     'Admin Trường (Cô)',
@@ -1037,13 +1114,15 @@ app.delete('/api/templates/:id', requireRoleHeader(['admin']), (req, res) => {
 });
 
 // 6. Approval Matrix Update
-app.patch('/api/approval-matrix/:id', requireRoleHeader(['admin']), (req, res) => {
+app.patch('/api/approval-matrix/:id', requireRoleHeader(['manager']), (req, res) => {
   const { id } = req.params;
   const idx = db.approvalMatrix.findIndex((m) => m.id === id);
   if (idx < 0) {
     res.status(404).json({ success: false, message: 'Không tìm thấy quy tắc ma trận.' });
     return;
   }
+  const category=db.approvalMatrix[idx].contractCategory;
+  if(!allowedCategory(req,category)||!allowedCategory(req,req.body.contractCategory??category)){res.status(403).json({success:false,message:'Loại hợp đồng ngoài phạm vi.'});return;}
   db.approvalMatrix[idx] = { ...db.approvalMatrix[idx], ...req.body };
   appendAudit(
     'Admin Trường (Cô)',
@@ -1061,6 +1140,7 @@ app.patch('/api/approval-matrix/:id', requireRoleHeader(['admin']), (req, res) =
 // 7. Contracts CRUD & Workflow Actions (Enforcing Leadership Absence + Self-Approval)
 app.post('/api/contracts', requireRoleHeader(['creator']), (req, res) => {
   const contract = req.body as Contract;
+  if(!inScope(req,contract)){res.status(403).json({success:false,message:'Hợp đồng ngoài phạm vi được cấp.'});return;}
   if (!contract?.id || !contract?.code) {
     res.status(400).json({ success: false, message: 'Thiếu dữ liệu hợp đồng.' });
     return;
@@ -1079,7 +1159,7 @@ app.post('/api/contracts', requireRoleHeader(['creator']), (req, res) => {
   res.status(201).json({ success: true, contract });
 });
 
-app.put('/api/contracts/:id', (req, res) => {
+app.put('/api/contracts/:id', requireRoleHeader(['creator','reviewer','approver','partner']), (req, res) => {
   const { id } = req.params;
   const idx = db.contracts.findIndex((c) => c.id === id);
   if (idx < 0) {
@@ -1087,6 +1167,15 @@ app.put('/api/contracts/:id', (req, res) => {
     return;
   }
   const incoming = req.body as Contract;
+  const authenticated=getSession(req,db);
+  if(authenticated){
+    const old=db.contracts[idx].status, next=incoming.status;
+    const valid=authenticated.role==='creator' ? ['draft','needs_revision','waiting_partner','in_progress','signed','liquidated'].includes(old)&&['draft','waiting_partner','pending_review','needs_revision','in_progress','signed','liquidated'].includes(next)
+      : authenticated.role==='reviewer' ? old==='pending_review'&&['pending_review','needs_revision','pending_approval'].includes(next)
+      : authenticated.role==='approver' ? old==='pending_approval'&&['pending_approval','approved','rejected','needs_revision'].includes(next) : false;
+    if(!valid){res.status(403).json({success:false,message:'Không được thực hiện bước nghiệp vụ này.'});return;}
+  }
+  if(!inScope(req,db.contracts[idx])||!inScope(req,incoming)){res.status(403).json({success:false,message:'Hợp đồng ngoài phạm vi được cấp.'});return;}
 
   // Server-side guard on approval / rejection
   if (
@@ -1131,13 +1220,15 @@ app.put('/api/contracts/:id', (req, res) => {
   res.json({ success: true, contract: db.contracts[idx] });
 });
 
-app.post('/api/contracts/:id/sync-hemis', async (req, res) => {
+app.post('/api/contracts/:id/sync-hemis', requireRoleHeader(['approver']), requirePermission('hemis.sync'), async (req, res) => {
   const { id } = req.params;
   const contract = db.contracts.find((c) => c.id === id);
   if (!contract) {
     res.status(404).json({ success: false, message: 'Không tìm thấy hợp đồng.' });
     return;
   }
+  if(!inScope(req,contract)){res.status(403).json({success:false,message:'Hợp đồng ngoài phạm vi được cấp.'});return;}
+  if(!['approved','signed','in_progress','liquidated'].includes(contract.status)){res.status(409).json({success:false,message:'Chỉ đồng bộ hồ sơ đã được duyệt.'});return;}
   const mode = req.body?.mode === 'db16' ? 'db16' : 'db3';
   const actorName = String(req.body?.actorName || 'Hệ thống CLM-UED');
   try {
@@ -1155,17 +1246,28 @@ app.post('/api/contracts/:id/sync-hemis', async (req, res) => {
 });
 
 // 8. Obligations & Notifications
-app.patch('/api/obligations/:id/complete', (req, res) => {
+app.post('/api/obligations',requireRoleHeader(['creator']),requirePermission('milestone.create'),(req,res)=>{
+  const b=req.body??{},contract=db.contracts.find(c=>c.id===b.contractId);
+  if(!contract||!inScope(req,contract))return res.status(403).json({success:false,message:'Hợp đồng ngoài phạm vi được cấp.'});
+  if(!['acceptance','payment_record','liquidation'].includes(b.type)||!String(b.title??'').trim()||!/^\d{4}-\d{2}-\d{2}$/.test(String(b.dueDate??''))||isNaN(Date.parse(b.dueDate))||(b.amountVnd!==undefined&&(!Number.isFinite(b.amountVnd)||b.amountVnd<0)))
+    return res.status(400).json({success:false,message:'Thông tin mốc nghĩa vụ không hợp lệ.'});
+  const obligation:ContractObligation={id:'obl-'+crypto.randomUUID(),contractId:contract.id,contractCode:contract.code,contractTitle:contract.title,unitName:contract.unitName,type:b.type,title:String(b.title).trim(),dueDate:b.dueDate,amountVnd:b.amountVnd,status:'upcoming'};
+  db.obligations.unshift(obligation);saveState(db);res.status(201).json({success:true,obligation});
+});
+app.patch('/api/obligations/:id/complete', requireRoleHeader(['creator']), requirePermission('milestone.complete'), (req, res) => {
   const { id } = req.params;
   const idx = db.obligations.findIndex((o) => o.id === id);
   if (idx < 0) {
     res.status(404).json({ success: false, message: 'Không tìm thấy mốc nghĩa vụ.' });
     return;
   }
+  const related=db.contracts.find(c=>c.id===db.obligations[idx].contractId);
+  if(!related||!inScope(req,related)){res.status(403).json({success:false,message:'Mốc nghĩa vụ ngoài phạm vi được cấp.'});return;}
   db.obligations[idx] = {
     ...db.obligations[idx],
     status: 'completed',
     referenceDocNo: String(req.body?.referenceDocNo || ''),
+    note: String(req.body?.note || ''),
     completedAt: new Date().toISOString().slice(0, 10),
   };
   saveState(db);

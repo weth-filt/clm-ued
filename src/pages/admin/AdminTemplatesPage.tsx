@@ -15,7 +15,7 @@ import { Input } from '@/components/ui/FormControls';
 import { HelpPopover } from '@/components/ui/HelpPopover';
 
 export function AdminTemplatesPage() {
-  const { templates, createTemplate, updateTemplate, deleteTemplate } = useClm();
+  const { templates, createTemplate, updateTemplate, deleteTemplate, can } = useClm();
   const [selectedId, setSelectedId] = React.useState<string>(templates[0]?.id ?? '');
 
   // New template creator drawer
@@ -48,7 +48,7 @@ export function AdminTemplatesPage() {
       category: newTplCategory.trim() || 'Hợp đồng chuyên môn',
       description:
         newTplDesc.trim() ||
-        'Mẫu hợp đồng động do Admin Trường khởi tạo và tùy biến điều khoản / trường nhập liệu.',
+        'Mẫu hợp đồng động do Người quản lý hệ thống khởi tạo và tùy biến điều khoản / trường nhập liệu.',
       version: 'v1.0',
       fixedClauses: [
         {
@@ -308,7 +308,7 @@ export function AdminTemplatesPage() {
                   >
                     {selected.active ? 'Tạm ẩn mẫu' : 'Kích hoạt mẫu'}
                   </Button>
-                  {templates.length > 1 && (
+                  {templates.length > 1 && can('template.delete') && (
                     <Button
                       size="sm"
                       variant="danger"

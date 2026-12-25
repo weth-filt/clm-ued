@@ -26,7 +26,7 @@ const TYPE_LABELS: Record<ObligationType, string> = {
 };
 
 export function ObligationsPage() {
-  const { obligations, contracts, currentRole, simulateLoading, updateObligation, addObligation } = useClm();
+  const { obligations, contracts, can, simulateLoading, updateObligation, addObligation } = useClm();
 
   const [statusFilter, setStatusFilter] = React.useState<'all' | ObligationStatus>('all');
   const [editingId, setEditingId] = React.useState<string | null>(null);
@@ -102,7 +102,7 @@ export function ObligationsPage() {
             <p>Hệ thống CLM chỉ đối soát hồ sơ và nhắc hạn, không thực hiện lệnh chuyển tiền trực tiếp.</p>
           </HelpPopover>
         </div>
-        {currentRole === 'creator' && (
+        {can('milestone.create') && (
           <Button size="sm" onClick={() => setAddOpen(true)}>
             <Plus className="h-3.5 w-3.5" />
             Thêm mốc mới
@@ -232,7 +232,7 @@ export function ObligationsPage() {
                         <ObligationStatusBadge status={o.status} />
                       </td>
                       <td className="px-5 py-3.5 text-right whitespace-nowrap">
-                        {o.status !== 'completed' && currentRole === 'creator' ? (
+                        {o.status !== 'completed' && can('milestone.complete') ? (
                           <Button size="sm" variant="outline" onClick={() => openCompleteModal(o.id)}>
                             <FileCheck className="h-3.5 w-3.5" />
                             Ghi nhận hoàn tất

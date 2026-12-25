@@ -34,6 +34,7 @@ import {
   STATUS_META,
 } from '@/mock/data';
 import { clmApi, setApiActorContext } from '@/api/clmApi';
+import { hasPermission } from '@/auth/permissions';
 import { getSchoolPortalUrl } from '@/utils/portalEnv';
 
 export interface ToastMessage {
@@ -159,10 +160,12 @@ interface ClmContextValue {
   isAuthenticated: boolean;
   currentRole: UserRole;
   currentUser: UserProfile;
+  can: (permission:string)=>boolean;
   roleLocked: boolean;
   authSource: 'php_lms_sso' | 'clm_direct' | 'partner_otp';
   loginAsRole: (role: UserRole, options?: { lockRole?: boolean }) => void;
   loginAsStaff: (staffId: string, lockRole?: boolean) => Promise<UserRole | null>;
+  loginWithCredentials: (username:string,password:string)=>Promise<UserRole>;
   switchRole: (role: UserRole) => void;
   logout: () => void;
 
@@ -414,6 +417,7 @@ export function ClmProvider({ children }: { children: React.ReactNode }) {
       });
     } catch {
       setBackendOnline(false);
+      if(sessionStorage.getItem('clm_user_token')) { sessionStorage.removeItem('clm_user_token'); setIsAuthenticated(false); setCustomUser(null); setContracts([]); saveSession(null); return; }
       const saved = loadCloudState();
       if (saved) {
         applyCloudSnapshot(saved);
@@ -481,6 +485,7 @@ export function ClmProvider({ children }: { children: React.ReactNode }) {
         try {
           const res = await clmApi.exchangeSsoToken(ssoToken);
           if (cancelled) return;
+          if(res.token)sessionStorage.setItem('clm_user_token',res.token);
           setCustomUser(res.user);
           setCurrentRole(res.assignedRole);
           setRoleLocked(res.roleLocked);
@@ -517,7 +522,7 @@ export function ClmProvider({ children }: { children: React.ReactNode }) {
         if (found) {
           const rawRole: AssignableRole =
             found.id === 'cb-admin-co' ? 'admin' : assigns[found.id]?.assignedRole ?? found.role;
-          if (rawRole !== 'unassigned') {
+          if (rawRole !== 'unassigned' && rawRole !== 'admin' && rawRole !== 'manager' && !found.managedAccount) {
             const updatedUser: UserProfile = {
               ...found,
               role: rawRole,
@@ -607,6 +612,7 @@ export function ClmProvider({ children }: { children: React.ReactNode }) {
   }, [currentRole, roleLocked, currentUser.id]);
 
   const loginAsRole = (role: UserRole, options?: { lockRole?: boolean }) => {
+    if(role==='admin'||role==='manager') return;
     const matched =
       users.find((u) => u.role === role && u.status === 'active') ??
       users.find((u) => u.role === role) ??
@@ -668,6 +674,7 @@ export function ClmProvider({ children }: { children: React.ReactNode }) {
     const rawRole: AssignableRole =
       target.id === 'cb-admin-co' ? 'admin' : assign?.assignedRole ?? target.role;
 
+    if (target.status==='locked'||target.managedAccount||rawRole==='admin'||rawRole==='manager') {pushToast({title:'Cần đăng nhập xác thực',variant:'warning'});return null;}
     if (rawRole === 'unassigned') {
       pushToast({
         title: 'Tài khoản chưa được cấp quyền',
@@ -706,7 +713,16 @@ export function ClmProvider({ children }: { children: React.ReactNode }) {
     return effectiveRole;
   };
 
+  const loginWithCredentials = async(username:string,password:string):Promise<UserRole>=>{
+    const result=await clmApi.login(username,password);
+    if(result.assignedRole==='admin'){ window.location.href=getSchoolPortalUrl(); return 'admin'; }
+    sessionStorage.setItem('clm_user_token',result.token);
+    setCustomUser(result.user);setCurrentRole(result.assignedRole);setRoleLocked(true);setAuthSource('clm_direct');setIsAuthenticated(true);
+    saveSession({user:result.user,role:result.assignedRole,roleLocked:true,authSource:'clm_direct'});
+    await refreshFromBackend();return result.assignedRole;
+  };
   const switchRole = (role: UserRole) => {
+    if(role==='admin'||role==='manager') return;
     if (roleLocked) {
       pushToast({
         title: 'Vai trò đã bị khóa',
@@ -735,6 +751,7 @@ export function ClmProvider({ children }: { children: React.ReactNode }) {
   };
 
   const logout = () => {
+    if(sessionStorage.getItem('clm_user_token')) {void clmApi.logout().catch(()=>{});sessionStorage.removeItem('clm_user_token');}
     setIsAuthenticated(false);
     setRoleLocked(false);
     setCustomUser(null);
@@ -1183,45 +1200,29 @@ export function ClmProvider({ children }: { children: React.ReactNode }) {
     });
   };
 
-  const updateObligation = (
+  const can = (id:string) => hasPermission(currentRole,roleAssignments[currentUser.id],id);
+
+  const updateObligation = async (
     obligationId: string,
     patch: { status: ObligationStatus; referenceDocNo?: string; note?: string; completedAt?: string },
   ) => {
-    const target = obligations.find((o) => o.id === obligationId);
-    setObligations((prev) => prev.map((o) => (o.id === obligationId ? { ...o, ...patch } : o)));
-    if (backendOnline) {
-      clmApi.completeObligation(obligationId, patch.referenceDocNo || '').catch(() => {});
-    }
-    if (target) {
-      appendAuditLog(
-        'Cập nhật mốc nghĩa vụ hợp đồng',
-        'Hợp đồng',
-        target.contractCode,
-        '—',
-        `Cập nhật "${target.title}" → ${patch.status}${patch.referenceDocNo ? ` (Chứng từ: ${patch.referenceDocNo})` : ''}.`,
-      );
-      pushToast({
-        title: 'Đã cập nhật mốc nghĩa vụ',
-        description: `${target.contractCode}: ${target.title}`,
-        variant: 'success',
-      });
-    }
+    if(!can('milestone.complete')){pushToast({title:'Chưa có quyền cập nhật mốc nghĩa vụ',variant:'warning'});return;}
+    try{
+      if(backendOnline) {
+        const result=await clmApi.completeObligation(obligationId,patch.referenceDocNo||'',patch.note);
+        setObligations(prev=>prev.map(o=>o.id===obligationId?result.obligation:o));
+      } else throw new Error('Cần kết nối backend để lưu mốc nghĩa vụ.');
+      pushToast({title:'Đã cập nhật mốc nghĩa vụ',variant:'success'});
+    }catch(err){pushToast({title:'Không thể cập nhật mốc nghĩa vụ',description:err instanceof Error?err.message:'Lỗi kết nối',variant:'error'});}
   };
-
-  const addObligation = (obligation: ContractObligation) => {
-    setObligations((prev) => [obligation, ...prev]);
-    appendAuditLog(
-      'Thêm mốc nghĩa vụ mới',
-      'Hợp đồng',
-      obligation.contractCode,
-      '—',
-      `Thêm mốc "${obligation.title}" hạn ${obligation.dueDate}.`,
-    );
-    pushToast({
-      title: 'Đã thêm mốc theo dõi nghĩa vụ',
-      description: `${obligation.contractCode} — hạn ${obligation.dueDate}`,
-      variant: 'success',
-    });
+  const addObligation = async (obligation: ContractObligation) => {
+    if(!can('milestone.create')){pushToast({title:'Chưa có quyền thêm mốc nghĩa vụ',variant:'warning'});return;}
+    try{
+      if(!backendOnline)throw new Error('Cần kết nối backend để lưu mốc nghĩa vụ.');
+      const result=await clmApi.addObligation(obligation);
+      setObligations(prev=>[result.obligation,...prev]);
+      pushToast({title:'Đã thêm mốc theo dõi nghĩa vụ',variant:'success'});
+    }catch(err){pushToast({title:'Không thể thêm mốc nghĩa vụ',description:err instanceof Error?err.message:'Lỗi kết nối',variant:'error'});}
   };
 
   const toggleUserStatus = (userId: string) => {
@@ -1691,7 +1692,7 @@ export function ClmProvider({ children }: { children: React.ReactNode }) {
         version: 'v1.0',
         isTestMock: true,
         contractNumberSuffix: payload.contractNumberSuffix || '/HĐ-UED',
-        description: payload.description || 'Mẫu hợp đồng tùy chỉnh do Admin khởi tạo.',
+        description: payload.description || 'Mẫu hợp đồng tùy chỉnh do Người quản lý hệ thống khởi tạo.',
         applicableUnits: payload.applicableUnits || 'Toàn bộ Khoa, Phòng, Trung tâm',
         defaultThresholdLabel: payload.defaultThresholdLabel || 'Theo ma trận phân cấp hiện hành',
         fixedClauses: payload.fixedClauses ?? [
@@ -1892,10 +1893,12 @@ export function ClmProvider({ children }: { children: React.ReactNode }) {
     isAuthenticated,
     currentRole,
     currentUser,
+    can,
     roleLocked,
     authSource,
     loginAsRole,
     loginAsStaff,
+    loginWithCredentials,
     switchRole,
     logout,
     theme,

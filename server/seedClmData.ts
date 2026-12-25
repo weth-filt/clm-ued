@@ -1,3 +1,4 @@
+import type { ManagedAccount, AccountEvent } from './adminAccounts';
 import {
   INITIAL_APPROVAL_MATRIX,
   INITIAL_AUDIT_LOGS,
@@ -26,6 +27,8 @@ import type {
 } from '../src/types/dynamic';
 
 export interface ClmDatabaseState {
+  accounts?: Record<string, ManagedAccount>;
+  accountEvents?: AccountEvent[];
   departments: Department[];
   fallbackAdminUser: UserProfile;
   roleAssignments: Record<string, StaffRoleAssignment>;

@@ -61,6 +61,7 @@ async function apiRequest<T>(url: string, init?: RequestInit): Promise<T> {
 
   const headers: Record<string, string> = {
     'Content-Type': 'application/json',
+    ...(typeof window!=='undefined' && sessionStorage.getItem('clm_user_token') ? {Authorization:'Bearer '+sessionStorage.getItem('clm_user_token')} : {}),
     'x-clm-role': activeActor.role,
     'x-clm-role-locked': String(activeActor.roleLocked),
     'x-clm-actor-id': activeActor.actorId,
@@ -81,7 +82,9 @@ async function apiRequest<T>(url: string, init?: RequestInit): Promise<T> {
 }
 
 export const clmApi = {
-  bootstrap: () => apiRequest<BootstrapPayload>('/api/clm/bootstrap'),
+  login: (username:string,password:string) => apiRequest<{success:boolean;token:string;user:UserProfile;assignedRole:UserRole}>('/api/auth/login',{method:'POST',body:JSON.stringify({username,password})}),
+  logout: () => apiRequest<{success:boolean}>('/api/auth/logout',{method:'POST'}),
+  bootstrap: () => apiRequest<BootstrapPayload>('/api/clm/bootstrap', {headers: sessionStorage.getItem('clm_user_token') ? {} : {'x-clm-role':'','x-clm-actor-id':''}}),
 
   exchangeSsoToken: (ssoToken: string) =>
     apiRequest<{
@@ -90,6 +93,7 @@ export const clmApi = {
       assignedRole: UserRole;
       roleLocked: boolean;
       authSource: 'php_lms_sso';
+      token?: string;
     }>('/api/sso/exchange', {
       method: 'POST',
       body: JSON.stringify({ ssoToken }),
@@ -199,10 +203,11 @@ export const clmApi = {
       { method: 'POST', body: JSON.stringify({ mode, actorName }) },
     ),
 
-  completeObligation: (id: string, referenceDocNo: string) =>
-    apiRequest<{ success: boolean }>(`/api/obligations/${encodeURIComponent(id)}/complete`, {
+  addObligation: (obligation: ContractObligation) => apiRequest<{success:boolean;obligation:ContractObligation}>('/api/obligations',{method:'POST',body:JSON.stringify(obligation)}),
+  completeObligation: (id: string, referenceDocNo: string, note?:string) =>
+    apiRequest<{ success: boolean; obligation:ContractObligation }>(`/api/obligations/${encodeURIComponent(id)}/complete`, {
       method: 'PATCH',
-      body: JSON.stringify({ referenceDocNo }),
+      body: JSON.stringify({ referenceDocNo,note }),
     }),
 
   markNotificationRead: (id: string) =>

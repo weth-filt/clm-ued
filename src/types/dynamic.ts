@@ -47,6 +47,12 @@ export interface StaffRoleAssignment {
   assignedBy: string;
   assignedAt: string;
   note?: string;
+  active?: boolean;
+  unitIds?: string[];
+  categories?: string[];
+  /** Explicit permissions beyond the role defaults; never another role. */
+  extraPermissions?: string[];
+  revokedAt?: string;
 }
 
 export interface LeadershipStatus {

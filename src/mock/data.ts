@@ -122,11 +122,12 @@ export const ROLE_META: Record<
     defaultRoute: '/approvals',
   },
   admin: {
-    label: 'Quản lý hệ thống (Admin Trường)',
+    label: 'Admin — Quản trị tài khoản',
     shortLabel: 'Quản trị Admin',
-    subtitle: 'Quản trị Kho HR, phân bổ vai trò, cấu hình 03 mẫu hợp đồng chuẩn & Audit Log',
-    defaultRoute: '/admin/overview',
+    subtitle: 'Quản lý tài khoản và phân quyền truy cập',
+    defaultRoute: '/admin/users',
   },
+  manager: { label: 'Người quản lý hệ thống', shortLabel: 'Quản lý hệ thống', subtitle: 'Quản lý cấu hình nghiệp vụ', defaultRoute: '/manager/templates' },
   partner: {
     label: 'Đối tác / Bên B (Cổng OTP)',
     shortLabel: 'Đối tác / Bên B',

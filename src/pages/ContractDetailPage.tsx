@@ -42,6 +42,7 @@ export function ContractDetailPage() {
   const {
     contracts,
     currentRole,
+    can,
     updateContract,
     transitionContractStatus,
     sendPartnerInvite,
@@ -255,7 +256,7 @@ export function ContractDetailPage() {
       )}
 
       {/* HEMIS V2.0 Sync Panel */}
-      <Card className="border-primary/30">
+      {can('hemis.sync') && ['approved','signed','in_progress','liquidated'].includes(contract.status) && <Card className="border-primary/30">
         <CardHeader className="py-3.5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2">
@@ -333,7 +334,7 @@ export function ContractDetailPage() {
             </div>
           </CardContent>
         )}
-      </Card>
+      </Card>}
 
       {/* 8-stage Stepper */}
       <Card>

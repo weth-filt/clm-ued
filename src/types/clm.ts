@@ -1,4 +1,4 @@
-export type UserRole = 'creator' | 'reviewer' | 'approver' | 'admin' | 'partner';
+export type UserRole = 'creator' | 'reviewer' | 'approver' | 'admin' | 'manager' | 'partner';
 
 export type ContractStatus =
   | 'draft'
@@ -28,6 +28,8 @@ export interface UserProfile {
   title: string;
   status: 'active' | 'locked';
   lastLogin: string;
+  username?: string;
+  managedAccount?: boolean;
 }
 
 export interface Department {

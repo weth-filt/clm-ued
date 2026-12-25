@@ -17,23 +17,23 @@ import { ReviewDetailPage } from '@/pages/ReviewDetailPage';
 import { ApprovalQueuePage } from '@/pages/ApprovalQueuePage';
 import { ApprovalDetailPage } from '@/pages/ApprovalDetailPage';
 import { ReportsPage } from '@/pages/ReportsPage';
-import { AdminOverviewPage } from '@/pages/admin/AdminOverviewPage';
-import { AdminUsersPage } from '@/pages/admin/AdminUsersPage';
+import { AdminPortalPage } from '@/pages/admin/AdminPortalPage';
 import { AdminTemplatesPage } from '@/pages/admin/AdminTemplatesPage';
 import { AdminMatrixPage } from '@/pages/admin/AdminMatrixPage';
-import { AdminAuditLogPage } from '@/pages/admin/AdminAuditLogPage';
 import { PartnerVerifyPage } from '@/pages/partner/PartnerVerifyPage';
 import { PartnerContractPage } from '@/pages/partner/PartnerContractPage';
 
 function RoleGuard({
   allowed,
   children,
+  permission,
 }: {
   allowed: UserRole[];
+  permission?: string;
   children: React.ReactNode;
 }) {
-  const { currentRole } = useClm();
-  if (!allowed.includes(currentRole)) {
+  const { currentRole,can } = useClm();
+  if (!allowed.includes(currentRole)||(permission&&!can(permission))) {
     return <Navigate to={ROLE_META[currentRole].defaultRoute} replace />;
   }
   return <>{children}</>;
@@ -60,6 +60,7 @@ function AppRoutes() {
     return (
       <Routes>
         <Route path="/login" element={<LoginPage />} />
+        <Route path="/admin/*" element={<AdminPortalPage />} />
         <Route path="/school-portal" element={<SchoolPortalPage />} />
         <Route path="/architecture" element={<ArchitectureBlueprintPage />} />
         <Route path="/so-do" element={<ArchitectureBlueprintPage />} />
@@ -71,6 +72,7 @@ function AppRoutes() {
   return (
     <Routes>
       <Route path="/login" element={<LoginPage />} />
+      <Route path="/admin/*" element={<AdminPortalPage />} />
       <Route path="/school-portal" element={<SchoolPortalPage />} />
       <Route path="/architecture" element={<ArchitectureBlueprintPage />} />
       <Route path="/so-do" element={<ArchitectureBlueprintPage />} />
@@ -118,7 +120,7 @@ function AppRoutes() {
               <Route
                 path="/obligations"
                 element={
-                  <RoleGuard allowed={['creator', 'reviewer', 'approver']}>
+                  <RoleGuard allowed={['creator', 'reviewer', 'approver']} permission="milestone.read">
                     <ObligationsPage />
                   </RoleGuard>
                 }
@@ -162,53 +164,15 @@ function AppRoutes() {
               <Route
                 path="/reports"
                 element={
-                  <RoleGuard allowed={['approver']}>
+                  <RoleGuard allowed={['approver']} permission="report.read">
                     <ReportsPage />
                   </RoleGuard>
                 }
               />
 
-              {/* Role 4: Admin / CNTT */}
-              <Route
-                path="/admin/overview"
-                element={
-                  <RoleGuard allowed={['admin']}>
-                    <AdminOverviewPage />
-                  </RoleGuard>
-                }
-              />
-              <Route
-                path="/admin/users"
-                element={
-                  <RoleGuard allowed={['admin']}>
-                    <AdminUsersPage />
-                  </RoleGuard>
-                }
-              />
-              <Route
-                path="/admin/templates"
-                element={
-                  <RoleGuard allowed={['admin']}>
-                    <AdminTemplatesPage />
-                  </RoleGuard>
-                }
-              />
-              <Route
-                path="/admin/approval-matrix"
-                element={
-                  <RoleGuard allowed={['admin']}>
-                    <AdminMatrixPage />
-                  </RoleGuard>
-                }
-              />
-              <Route
-                path="/admin/audit-logs"
-                element={
-                  <RoleGuard allowed={['admin']}>
-                    <AdminAuditLogPage />
-                  </RoleGuard>
-                }
-              />
+              {/* Manager: configuration only, separate from account administrator */}
+              <Route path="/manager/templates" element={<RoleGuard allowed={['manager']}><AdminTemplatesPage /></RoleGuard>} />
+              <Route path="/manager/approval-matrix" element={<RoleGuard allowed={['manager']}><AdminMatrixPage /></RoleGuard>} />
 
               {/* Role 5: External Partner Portal */}
               <Route
