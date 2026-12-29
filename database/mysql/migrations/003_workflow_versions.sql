@@ -1,0 +1,2 @@
+-- TODO: Phân công, thẩm định, phê duyệt, phiên bản, timeline.
+-- Chưa có schema hoặc dữ liệu thực thi.

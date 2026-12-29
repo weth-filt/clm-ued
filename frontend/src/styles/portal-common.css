@@ -1,0 +1,244 @@
+/* ===============================
+   THANH ĐIỀU HƯỚNG DÙNG CHUNG
+================================ */
+
+.portal-navigation {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 24px;
+  background: #236796;
+  color: white;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.portal-system-name {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.portal-nav-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+  font-size: 14px;
+}
+
+/* Chỉ áp dụng màu trắng cho nút điều hướng */
+.portal-nav-actions > a,
+.portal-nav-actions > button,
+.portal-nav-actions > .portal-bell > .portal-bell-trigger {
+  color: white;
+  background: transparent;
+  border: none;
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.portal-nav-divider {
+  color: #ffffff80;
+}
+
+.portal-icon-button {
+  width: 34px;
+  height: 34px;
+  padding: 5px;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  border-radius: 4px;
+  transition: background 0.15s;
+}
+
+.portal-nav-actions .portal-icon-button:hover {
+  background: #ffffff25;
+}
+
+/* ===============================
+   BỘ LỌC DÙNG CHUNG
+================================ */
+
+.portal-filter {
+  background: #ffffff;
+  border: 1px solid #d8e2ec;
+  border-radius: 5px;
+  overflow: hidden;
+  margin: 0 0 16px;
+}
+
+.portal-filter-heading {
+  padding: 9px 16px;
+  background: #e7f0f7;
+  border-bottom: 1px solid #d8e2ec;
+}
+
+.portal-filter-heading h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  margin: 0;
+  font-size: 15px;
+  color: #245f91;
+  font-weight: 600;
+}
+
+.portal-filter-grid {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px 14px;
+  padding: 14px 16px;
+}
+
+.portal-filter-field {
+  flex: 1 1 155px;
+  min-width: 0;
+
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.portal-filter-wide {
+  flex: 2 1 245px;
+}
+
+.portal-filter-field > span {
+  font-size: 13px;
+  color: #344454;
+  font-weight: 600;
+}
+
+.portal-filter-input {
+  position: relative;
+  width: 100%;
+}
+
+.portal-search svg {
+  position: absolute;
+  top: 50%;
+  left: 10px;
+
+  transform: translateY(-50%);
+  color: #64748b;
+  pointer-events: none;
+}
+
+.portal-filter-field input,
+.portal-filter-field select {
+  width: 100%;
+  min-width: 0;
+  height: 38px;
+  box-sizing: border-box;
+
+  padding: 7px 10px;
+  border: 1px solid #cbd6e0;
+  border-radius: 4px;
+
+  background: #ffffff;
+  color: #263746;
+  font:
+    14px Arial,
+    sans-serif;
+}
+
+.portal-filter-field .portal-search input {
+  padding-left: 34px;
+}
+
+.portal-filter-field input:focus,
+.portal-filter-field select:focus {
+  outline: 2px solid #9cc3e3;
+  border-color: #245f91;
+  outline-offset: 1px;
+}
+
+/* ===============================
+   NÚT LỌC VÀ ĐẶT LẠI
+================================ */
+
+.portal-filter-actions {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+
+  margin-left: auto;
+  flex: 0 0 auto;
+}
+
+.portal-apply-button,
+.portal-reset-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+
+  height: 38px;
+  padding: 0 13px;
+
+  border: 1px solid #cbd6e0;
+  border-radius: 4px;
+
+  background: #ffffff;
+  color: #344454;
+  font:
+    600 14px Arial,
+    sans-serif;
+
+  cursor: pointer;
+}
+
+.portal-apply-button {
+  background: #245f91;
+  border-color: #245f91;
+  color: #ffffff;
+  min-width: 82px;
+}
+
+.portal-apply-button:hover {
+  background: #164c79;
+}
+
+.portal-reset-button:hover {
+  background: #f0f5fa;
+}
+
+.portal-filter-result {
+  padding: 0 16px 10px;
+  font-size: 13px;
+  color: #61717f;
+}
+
+.portal-filter-error {
+  margin: 0 16px 10px;
+  color: #b42318;
+  font-size: 13px;
+}
+
+/* ===============================
+   RESPONSIVE
+================================ */
+
+@media (max-width: 650px) {
+  .portal-navigation {
+    padding: 12px 16px;
+  }
+
+  .portal-nav-actions {
+    gap: 8px;
+  }
+
+  .portal-filter-field,
+  .portal-filter-wide {
+    flex-basis: 100%;
+  }
+}

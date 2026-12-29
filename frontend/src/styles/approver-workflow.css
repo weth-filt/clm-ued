@@ -1,0 +1,615 @@
+/* ==============================
+   GIAO DIỆN NGƯỜI DUYỆT
+============================== */
+
+.ap-app {
+  width: calc(100% - 40px);
+  margin: 20px auto;
+  border: 1px solid #d6e0e7;
+  background: #f4f6f9;
+  color: #243746;
+  font: 15px/1.55 Arial, Helvetica, sans-serif;
+}
+
+.ap-app,
+.ap-app * {
+  box-sizing: border-box;
+}
+
+.ap-app a {
+  text-decoration: none;
+}
+
+/* HEADER */
+
+.ap-app .ap-banner {
+  background: #074c7c;
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 18px 24px;
+}
+
+.ap-app .ap-brand {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+
+.ap-app .ap-logo {
+  width: 70px;
+  height: 70px;
+  object-fit: contain;
+}
+
+.ap-app .ap-brand-text {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.ap-app .ap-brand-text strong {
+  font-size: 20px;
+}
+
+.ap-app .ap-brand-text span,
+.ap-app .ap-brand-text small {
+  font-size: 12px;
+}
+
+.ap-app .ap-identity {
+  text-align: right;
+}
+
+.ap-app .ap-identity h2 {
+  margin: 0;
+  font-size: 23px;
+}
+
+.ap-app .ap-identity p {
+  margin: 4px 0 0;
+  color: #e2eff8;
+}
+
+.ap-app .ap-portal-title {
+  text-align: center;
+  padding: 10px 16px;
+  background: #06446d;
+  color: white;
+  font-weight: 600;
+}
+
+/* NỘI DUNG */
+
+.ap-app .ap-main {
+  padding: 24px 30px;
+}
+
+.ap-app .ap-welcome h1 {
+  margin: 0 0 8px;
+  font-size: 26px;
+}
+
+.ap-app .ap-welcome p {
+  margin: 0 0 22px;
+  color: #64717d;
+}
+
+.ap-app .ap-tabbar {
+  border-bottom: 1px solid #dce2e8;
+  padding-bottom: 15px;
+  margin-bottom: 22px;
+}
+
+.ap-app .ap-tabbar span {
+  display: inline-block;
+  background: #245f91;
+  color: white;
+  border-radius: 4px;
+  padding: 9px 16px;
+  font-weight: 600;
+}
+
+/* TRANG CHỦ */
+
+.ap-app .ap-feature-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.ap-app .ui-feature-card {
+  min-height: 195px;
+}
+
+.ap-app .ui-feature-card h3 {
+  font-size: 19px;
+}
+
+.ap-app .ui-feature-card p {
+  font-size: 15px;
+}
+
+.ap-app .ui-feature-icon {
+  width: 64px;
+  height: 64px;
+}
+
+.ap-app .ap-note {
+  margin: 24px 0 0;
+  border-top: 1px solid #dce2e8;
+  padding-top: 14px;
+  color: #64717d;
+}
+
+/* TIÊU ĐỀ TRANG */
+
+.ap-app .ap-heading {
+  font-size: 19px;
+  line-height: 1.5;
+  text-align: center;
+  background: #245f91;
+  color: white;
+  border-radius: 4px;
+  padding: 14px;
+  margin: 0 0 18px;
+}
+
+/* BẢNG DỮ LIỆU */
+
+.ap-app .ui-table {
+  font-size: 15px;
+}
+
+.ap-app .ui-table th,
+.ap-app .ui-table td {
+  padding: 13px 15px;
+  vertical-align: middle;
+}
+
+.ap-app .ui-badge {
+  font-size: 13px;
+}
+
+.ap-app .ap-code {
+  font-family: Consolas, monospace;
+  white-space: nowrap;
+}
+
+.ap-app .ap-money {
+  font-weight: 600;
+  color: #06446d;
+  font-variant-numeric: tabular-nums;
+}
+
+/* CHI TIẾT HỢP ĐỒNG */
+
+.ap-app .ap-detail-grid {
+  display: grid;
+  grid-template-columns:
+    minmax(0, 1.4fr)
+    minmax(0, 1fr);
+  align-items: start;
+  gap: 18px;
+}
+
+.ap-app .ap-detail-column {
+  min-width: 0;
+  display: grid;
+  gap: 16px;
+}
+
+.ap-app .ap-summary {
+  display: grid;
+  grid-template-columns:
+    repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin: 0;
+}
+
+.ap-app .ap-summary dt {
+  color: #64717d;
+  font-size: 13px;
+  margin-bottom: 5px;
+}
+
+.ap-app .ap-summary dd {
+  font-weight: 600;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+/* NỘI DUNG HỢP ĐỒNG CHỈ ĐỌC */
+
+.ap-app .ap-document {
+  font-family: "Times New Roman", serif;
+  font-size: 17px;
+  line-height: 1.65;
+}
+
+.ap-app .ap-document h2 {
+  font-size: 21px;
+  text-align: center;
+  margin: 0 0 18px;
+}
+
+.ap-app .ap-document h3 {
+  font-size: 17px;
+  margin: 14px 0 5px;
+}
+
+.ap-app .ap-document p {
+  margin: 0 0 12px;
+}
+
+/* KẾT QUẢ THẨM ĐỊNH */
+
+.ap-app .ap-review-card {
+  background: #edf8ef;
+  border-color: #a6d3b2;
+}
+
+.ap-app .ap-review-card .ui-card-header {
+  background: #e0f2e4;
+  color: #176b35;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ap-app .ap-review-card p {
+  margin: 0 0 10px;
+}
+
+/* LỊCH SỬ HỒ SƠ */
+
+.ap-app .ap-history {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.ap-app .ap-history li {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 0;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.ap-app .ap-history li:last-child {
+  border-bottom: 0;
+}
+
+.ap-app .ap-history span {
+  font-size: 13px;
+  color: #64717d;
+}
+
+/* THANH HÀNH ĐỘNG */
+
+.ap-app .ap-action-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding: 16px;
+  background: white;
+  border: 1px solid #dce2e8;
+  margin-top: 18px;
+}
+
+.ap-app .ap-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* KẾT QUẢ PHÊ DUYỆT */
+
+.ap-app .ap-decision {
+  padding: 16px 20px;
+  border: 1px solid;
+  border-radius: 5px;
+  margin-bottom: 18px;
+}
+
+.ap-app .ap-decision h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 18px;
+  margin: 0 0 8px;
+}
+
+.ap-app .ap-decision p {
+  margin: 5px 0;
+}
+
+.ap-app .ap-decision-green {
+  border-color: #a6d3b2;
+  background: #edf8ef;
+  color: #176b35;
+}
+
+.ap-app .ap-decision-red {
+  border-color: #e5aaa4;
+  background: #fff2f1;
+  color: #a12b24;
+}
+
+.ap-app .ap-decision-yellow {
+  border-color: #e0c58c;
+  background: #fff6dd;
+  color: #865a18;
+}
+
+/* THÔNG BÁO */
+
+.ap-app .ap-notices {
+  background: white;
+  border: 1px solid #dce2e8;
+}
+
+.ap-app .ap-notice {
+  display: block;
+  color: #243746;
+  padding: 18px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.ap-app .ap-notice:last-child {
+  border-bottom: 0;
+}
+
+.ap-app .ap-unread {
+  background: #f0f7ff;
+  border-left: 4px solid #245f91;
+}
+
+.ap-app .ap-notice:hover {
+  background: #eaf3fa;
+}
+
+.ap-app .ap-notice-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.ap-app .ap-notice-top span {
+  font-size: 13px;
+}
+
+.ap-app .ap-notice small {
+  display: block;
+  margin-top: 8px;
+  color: #64717d;
+}
+
+/* FOOTER */
+
+.ap-app .ap-footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  background: white;
+  border-top: 2px solid #245f91;
+  padding: 12px 22px;
+  color: #50616d;
+  font-size: 13px;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 900px) {
+  .ap-app .ap-detail-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .ap-app .ap-feature-grid {
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 650px) {
+  .ap-app {
+    width: 100%;
+    margin: 0;
+  }
+
+  .ap-app .ap-banner,
+  .ap-app .ap-footer {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .ap-app .ap-identity {
+    text-align: left;
+  }
+
+  .ap-app .ap-main {
+    padding: 16px;
+  }
+
+  .ap-app .ap-feature-grid,
+  .ap-app .ap-summary {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* =====================================
+   BỘ LỌC NÂNG CAO - NGƯỜI DUYỆT
+===================================== */
+
+.ap-app .portal-filter {
+  padding: 0;
+  margin-bottom: 20px;
+
+  background: #ffffff;
+  border: 1px solid #d7e2ec;
+  border-radius: 9px;
+
+  overflow: hidden;
+
+  box-shadow: 0 2px 8px #153b5a09;
+}
+
+/* Thanh tiêu đề bộ lọc */
+
+.ap-app .portal-filter-heading {
+  padding: 14px 20px;
+  margin: 0;
+
+  background: #f1f6fb;
+  border-bottom: 1px solid #dce7f1;
+}
+
+.ap-app .portal-filter-heading h3 {
+  font-size: 17px;
+  font-weight: 700;
+  gap: 10px;
+}
+
+.ap-app .portal-filter-heading h3 svg {
+  width: 34px;
+  height: 34px;
+  padding: 8px;
+
+  border-radius: 7px;
+  color: #245f91;
+  background: #e0edf8;
+}
+
+/* Nút đặt lại bộ lọc */
+
+.ap-app .portal-reset-button {
+  padding: 9px 14px;
+
+  border-radius: 6px;
+  border-color: #b8ccdd;
+
+  font-weight: 600;
+}
+
+/* Bố cục các trường lọc */
+
+.ap-app .portal-filter-grid {
+  padding: 18px 20px;
+
+  grid-template-columns:
+    repeat(4, minmax(0, 1fr));
+
+  gap: 16px 18px;
+}
+
+.ap-app .portal-filter-wide {
+  grid-column: span 2;
+}
+
+.ap-app .portal-filter-field {
+  gap: 7px;
+}
+
+/* Nhãn bộ lọc */
+
+.ap-app .portal-filter-field > span {
+  color: #344b60;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* Ô nhập và lựa chọn */
+
+.ap-app .portal-filter-field input,
+.ap-app .portal-filter-field select {
+  height: 44px;
+
+  padding: 9px 12px;
+
+  border: 1px solid #c8d5e1;
+  border-radius: 6px;
+
+  background: #fbfcfe;
+
+  font-size: 15px;
+
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
+}
+
+/* Hiệu ứng hover */
+
+.ap-app .portal-filter-field input:hover,
+.ap-app .portal-filter-field select:hover {
+  border-color: #88a9c5;
+}
+
+/* Hiệu ứng focus */
+
+.ap-app .portal-filter-field input:focus,
+.ap-app .portal-filter-field select:focus {
+  background: #ffffff;
+  border-color: #245f91;
+
+  box-shadow: 0 0 0 3px #245f911a;
+}
+
+/* Thống kê số lượng hồ sơ */
+
+.ap-app .portal-filter-result {
+  margin: 0;
+  padding: 11px 20px;
+
+  background: #f8fafc;
+
+  border-top: 1px solid #e2e8f0;
+
+  font-size: 14px;
+  color: #526678;
+}
+
+.ap-app .portal-filter-result strong {
+  color: #245f91;
+}
+
+/* Thông báo lỗi bộ lọc */
+
+.ap-app .portal-filter-error {
+  margin: 0 20px 14px;
+  padding: 10px 12px;
+
+  background: #fff2f1;
+  border-radius: 5px;
+
+  color: #b42318;
+}
+
+@media (max-width: 1000px) {
+  .ap-app .portal-filter-grid {
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .ap-app .portal-filter-grid {
+    grid-template-columns: 1fr;
+    padding: 14px;
+  }
+
+  .ap-app .portal-filter-wide {
+    grid-column: span 1;
+  }
+
+  .ap-app .portal-filter-heading {
+    padding: 12px 14px;
+  }
+}

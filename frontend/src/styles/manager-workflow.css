@@ -1,0 +1,397 @@
+/* ==============================
+   MANAGER LAYOUT
+============================== */
+
+.mg-app {
+  width: calc(100% - 40px);
+  margin: 20px auto;
+  border: 1px solid #d6e0e7;
+  background: #f4f6f9;
+  color: #243746;
+  font: 15px/1.55 Arial, sans-serif;
+}
+
+.mg-app,
+.mg-app * {
+  box-sizing: border-box;
+}
+
+.mg-app a {
+  text-decoration: none;
+}
+
+.mg-app .mg-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 18px 24px;
+  background: #074c7c;
+  color: white;
+}
+
+.mg-app .mg-brand {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+
+.mg-app .mg-logo {
+  width: 70px;
+  height: 70px;
+  object-fit: contain;
+}
+
+.mg-app .mg-brand-text {
+  display: grid;
+  gap: 3px;
+}
+
+.mg-app .mg-brand-text strong {
+  font-size: 20px;
+}
+
+.mg-app .mg-brand-text span,
+.mg-app .mg-brand-text small {
+  font-size: 12px;
+}
+
+.mg-app .mg-identity {
+  text-align: right;
+}
+
+.mg-app .mg-identity h2 {
+  margin: 0;
+  font-size: 23px;
+}
+
+.mg-app .mg-identity p {
+  margin: 4px 0 0;
+  color: #e2eff8;
+}
+
+.mg-app .mg-portal-title {
+  text-align: center;
+  padding: 10px 16px;
+  background: #06446d;
+  color: white;
+  font-weight: 600;
+}
+
+.mg-app .mg-main {
+  padding: 22px 28px;
+}
+
+/* ==============================
+   DASHBOARD
+============================== */
+
+.mg-app .mg-welcome h1 {
+  font-size: 26px;
+  margin: 0 0 5px;
+}
+
+.mg-app .mg-welcome p {
+  margin: 0 0 18px;
+  color: #64717d;
+}
+
+.mg-app .mg-tab {
+  padding-bottom: 14px;
+  margin-bottom: 20px;
+  border-bottom: 1px solid #dce2e8;
+}
+
+.mg-app .mg-tab span {
+  display: inline-block;
+  padding: 8px 15px;
+  border-radius: 4px;
+  background: #245f91;
+  color: white;
+  font-weight: 600;
+}
+
+.mg-app .mg-feature-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.mg-app .ui-feature-card {
+  min-height: 170px;
+}
+
+.mg-app .ui-feature-card h3 {
+  font-size: 17px;
+}
+
+.mg-app .mg-note {
+  color: #64717d;
+  margin: 14px 0 0;
+  font-size: 14px;
+}
+
+.mg-app .mg-heading {
+  text-align: center;
+  margin: 0 0 16px;
+  padding: 12px 15px;
+  border-radius: 4px;
+  font-size: 18px;
+  background: #245f91;
+  color: white;
+}
+
+/* ==============================
+   FORMS
+============================== */
+
+.mg-app .mg-form {
+  display: grid;
+  gap: 16px;
+}
+
+.mg-app .mg-form
+label:not(.mg-check-card):not(.mg-check-line) {
+  display: grid;
+  gap: 6px;
+  font-weight: 600;
+}
+
+.mg-app .mg-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.mg-app .mg-three {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.mg-app .mg-config-table {
+  min-width: 850px;
+}
+
+.mg-app .mg-config-table td {
+  padding: 8px;
+}
+
+.mg-app .mg-config-table td:first-child {
+  min-width: 200px;
+}
+
+.mg-app .mg-config-table td:nth-child(3) {
+  min-width: 220px;
+}
+
+.mg-app .mg-config-table td:nth-child(4) {
+  min-width: 180px;
+}
+
+.mg-app .mg-check-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.mg-app .mg-check-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px;
+  background: #fff;
+  border: 1px solid #dce2e8;
+  border-radius: 4px;
+}
+
+.mg-app .mg-check-card small {
+  display: block;
+  color: #64717d;
+  margin-top: 5px;
+}
+
+.mg-app input[type="checkbox"] {
+  width: 17px;
+  height: 17px;
+  accent-color: #245f91;
+  flex-shrink: 0;
+}
+
+.mg-app .mg-check-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0;
+}
+
+.mg-app .mg-step {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  padding: 14px;
+  margin-bottom: 10px;
+  border: 1px solid #dce2e8;
+  border-radius: 5px;
+}
+
+.mg-app .mg-step strong {
+  color: #245f91;
+}
+
+.mg-app .mg-step p {
+  margin: 4px 0 0;
+  color: #526678;
+}
+
+.mg-app .mg-select-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.mg-app .mg-select-row select {
+  max-width: 620px;
+}
+
+.mg-app .mg-error {
+  color: #b42318;
+}
+
+/* ==============================
+   OPERATION REPORT
+============================== */
+
+.mg-app .mg-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 18px;
+}
+
+.mg-app .mg-metric {
+  background: white;
+  border: 1px solid #dce2e8;
+  border-radius: 5px;
+  padding: 16px;
+  display: grid;
+  gap: 6px;
+}
+
+.mg-app .mg-metric span {
+  font-size: 14px;
+  color: #526678;
+}
+
+.mg-app .mg-metric strong {
+  font-size: 26px;
+}
+
+.mg-app .mg-metric-blue {
+  color: #14517f;
+}
+
+.mg-app .mg-metric-green {
+  color: #187542;
+}
+
+.mg-app .mg-metric-red {
+  color: #b42318;
+}
+
+/* ==============================
+   SYSTEM AUDIT
+============================== */
+
+.mg-app .mg-audit-meta {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin: 0;
+}
+
+.mg-app .mg-audit-meta dt {
+  font-size: 13px;
+  color: #64717d;
+}
+
+.mg-app .mg-audit-meta dd {
+  margin: 5px 0 0;
+  overflow-wrap: anywhere;
+}
+
+.mg-app .mg-warning {
+  display: flex;
+  gap: 12px;
+  padding: 16px;
+  margin-top: 16px;
+  border: 1px solid #e5aaa4;
+  border-radius: 5px;
+  background: #fff0ee;
+  color: #a12b24;
+}
+
+.mg-app .mg-warning svg {
+  flex-shrink: 0;
+}
+
+.mg-app .mg-warning p {
+  margin: 4px 0 0;
+}
+
+/* ==============================
+   FOOTER
+============================== */
+
+.mg-app .mg-footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 22px;
+  background: white;
+  border-top: 2px solid #245f91;
+  color: #50616d;
+  font-size: 13px;
+}
+
+/* ==============================
+   RESPONSIVE
+============================== */
+
+@media (max-width: 1000px) {
+  .mg-app .mg-feature-grid,
+  .mg-app .mg-metrics,
+  .mg-app .mg-audit-meta {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 650px) {
+  .mg-app {
+    width: 100%;
+    margin: 0;
+  }
+
+  .mg-app .mg-banner,
+  .mg-app .mg-footer,
+  .mg-app .mg-select-row {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .mg-app .mg-identity {
+    text-align: left;
+  }
+
+  .mg-app .mg-main {
+    padding: 16px;
+  }
+
+  .mg-app .mg-feature-grid,
+  .mg-app .mg-metrics,
+  .mg-app .mg-audit-meta,
+  .mg-app .mg-form-grid,
+  .mg-app .mg-check-grid {
+    grid-template-columns: 1fr;
+  }
+}

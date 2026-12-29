@@ -1,0 +1,270 @@
+ContractManagementSystem/
+├── backend/
+│   ├── scripts/
+│   │   └── seed-demo-accounts.ts
+│   ├── src/
+│   │   ├── config/
+│   │   │   ├── env.ts
+│   │   │   ├── mssql.ts
+│   │   │   └── mysql.ts
+│   │   ├── integrations/
+│   │   │   ├── hemis/
+│   │   │   │   └── hemis.client.ts
+│   │   │   ├── lms/
+│   │   │   │   └── lms.client.ts
+│   │   │   ├── mail/
+│   │   │   │   └── mail.service.ts
+│   │   │   └── sso/
+│   │   │       └── sso.service.ts
+│   │   ├── jobs/
+│   │   │   └── contractReminder.job.ts
+│   │   ├── middlewares/
+│   │   │   ├── authenticate.ts
+│   │   │   ├── authorize.ts
+│   │   │   ├── errorHandler.ts
+│   │   │   ├── upload.ts
+│   │   │   └── validate.ts
+│   │   ├── modules/
+│   │   │   ├── accounts/
+│   │   │   │   ├── accounts.controller.ts
+│   │   │   │   ├── accounts.repository.ts
+│   │   │   │   ├── accounts.routes.ts
+│   │   │   │   ├── accounts.service.ts
+│   │   │   │   └── accounts.validation.ts
+│   │   │   ├── approvals/
+│   │   │   │   ├── approvals.controller.ts
+│   │   │   │   ├── approvals.repository.ts
+│   │   │   │   ├── approvals.routes.ts
+│   │   │   │   ├── approvals.service.ts
+│   │   │   │   └── approvals.validation.ts
+│   │   │   ├── audit/
+│   │   │   │   ├── audit.controller.ts
+│   │   │   │   ├── audit.repository.ts
+│   │   │   │   ├── audit.routes.ts
+│   │   │   │   └── audit.service.ts
+│   │   │   ├── auth/
+│   │   │   │   ├── auth.controller.ts
+│   │   │   │   ├── auth.routes.ts
+│   │   │   │   ├── auth.service.ts
+│   │   │   │   └── auth.validation.ts
+│   │   │   ├── contracts/
+│   │   │   │   ├── contracts.controller.ts
+│   │   │   │   ├── contracts.repository.ts
+│   │   │   │   ├── contracts.routes.ts
+│   │   │   │   ├── contracts.service.ts
+│   │   │   │   └── contracts.validation.ts
+│   │   │   ├── documents/
+│   │   │   │   ├── documents.controller.ts
+│   │   │   │   ├── documents.repository.ts
+│   │   │   │   ├── documents.routes.ts
+│   │   │   │   ├── documents.service.ts
+│   │   │   │   └── documents.validation.ts
+│   │   │   ├── notifications/
+│   │   │   │   ├── notifications.controller.ts
+│   │   │   │   ├── notifications.repository.ts
+│   │   │   │   ├── notifications.routes.ts
+│   │   │   │   └── notifications.service.ts
+│   │   │   ├── obligations/
+│   │   │   │   ├── obligations.controller.ts
+│   │   │   │   ├── obligations.repository.ts
+│   │   │   │   ├── obligations.routes.ts
+│   │   │   │   ├── obligations.service.ts
+│   │   │   │   └── obligations.validation.ts
+│   │   │   ├── partners/
+│   │   │   │   ├── partners.controller.ts
+│   │   │   │   ├── partners.repository.ts
+│   │   │   │   ├── partners.routes.ts
+│   │   │   │   ├── partners.service.ts
+│   │   │   │   └── partners.validation.ts
+│   │   │   ├── permissions/
+│   │   │   │   ├── permissions.controller.ts
+│   │   │   │   ├── permissions.repository.ts
+│   │   │   │   ├── permissions.routes.ts
+│   │   │   │   ├── permissions.service.ts
+│   │   │   │   └── permissions.validation.ts
+│   │   │   ├── reports/
+│   │   │   │   ├── reports.controller.ts
+│   │   │   │   ├── reports.routes.ts
+│   │   │   │   └── reports.service.ts
+│   │   │   ├── reviews/
+│   │   │   │   ├── reviews.controller.ts
+│   │   │   │   ├── reviews.routes.ts
+│   │   │   │   ├── reviews.service.ts
+│   │   │   │   └── reviews.validation.ts
+│   │   │   └── templates/
+│   │   │       ├── templates.controller.ts
+│   │   │       ├── templates.repository.ts
+│   │   │       ├── templates.routes.ts
+│   │   │       ├── templates.service.ts
+│   │   │       └── templates.validation.ts
+│   │   ├── types/
+│   │   │   ├── contract.ts
+│   │   │   ├── express.d.ts
+│   │   │   └── roles.ts
+│   │   ├── utils/
+│   │   │   ├── crypto.ts
+│   │   │   └── response.ts
+│   │   ├── app.ts
+│   │   └── server.ts
+│   ├── storage/
+│   │   ├── exports/
+│   │   │   └── .gitkeep
+│   │   ├── logs/
+│   │   │   └── .gitkeep
+│   │   ├── temp/
+│   │   │   └── .gitkeep
+│   │   ├── uploads/
+│   │   │   └── .gitkeep
+│   │   └── README.md
+│   ├── tests/
+│   │   └── README.md
+│   ├── .env.example
+│   ├── package-lock.json
+│   ├── package.json
+│   ├── README.md
+│   └── tsconfig.json
+├── database/
+│   ├── mysql/
+│   │   ├── migrations/
+│   │   │   ├── 001_accounts_permissions.sql
+│   │   │   ├── 002_templates_contracts.sql
+│   │   │   ├── 003_workflow_versions.sql
+│   │   │   ├── 004_partners_obligations.sql
+│   │   │   └── 005_documents_notifications_audit.sql
+│   │   └── seeds/
+│   │       └── 001_catalogs.sql
+│   ├── sqlserver/
+│   │   └── 001_hr_integration.sql
+│   └── README.md
+├── docs/
+│   ├── api/
+│   │   └── README.md
+│   ├── design/
+│   │   └── README.md
+│   ├── CAU_TRUC_DU_AN.md
+│   ├── contracts-workflow.md
+│   ├── FILE_TREE.txt
+│   └── permissions.md
+├── frontend/
+│   ├── public/
+│   │   └── README.md
+│   ├── src/
+│   │   ├── api/
+│   │   │   ├── adminApi.ts
+│   │   │   ├── approvalApi.ts
+│   │   │   ├── authApi.ts
+│   │   │   ├── contractsApi.ts
+│   │   │   ├── http.ts
+│   │   │   ├── notificationsApi.ts
+│   │   │   ├── obligationsApi.ts
+│   │   │   ├── partnerApi.ts
+│   │   │   ├── reportsApi.ts
+│   │   │   ├── reviewApi.ts
+│   │   │   └── templatesApi.ts
+│   │   ├── assets/
+│   │   │   └── README.md
+│   │   ├── auth/
+│   │   │   └── permissions.ts
+│   │   ├── components/
+│   │   │   ├── clm/
+│   │   │   │   ├── AttachmentList.tsx
+│   │   │   │   ├── ContractA4Preview.tsx
+│   │   │   │   ├── ContractForm.tsx
+│   │   │   │   ├── ExceptionRequestPanel.tsx
+│   │   │   │   ├── VersionHistory.tsx
+│   │   │   │   └── WorkflowStepper.tsx
+│   │   │   ├── layout/
+│   │   │   │   ├── AdminLayout.tsx
+│   │   │   │   ├── BusinessLayout.tsx
+│   │   │   │   ├── Header.tsx
+│   │   │   │   ├── PartnerLayout.tsx
+│   │   │   │   └── Sidebar.tsx
+│   │   │   └── ui/
+│   │   │       ├── Button.tsx
+│   │   │       ├── Card.tsx
+│   │   │       ├── ConfirmModal.tsx
+│   │   │       ├── DataTable.tsx
+│   │   │       ├── FormControls.tsx
+│   │   │       ├── States.tsx
+│   │   │       └── StatusBadge.tsx
+│   │   ├── context/
+│   │   │   └── AuthContext.tsx
+│   │   ├── hooks/
+│   │   │   ├── useContracts.ts
+│   │   │   └── usePermissions.ts
+│   │   ├── pages/
+│   │   │   ├── admin/
+│   │   │   │   ├── AdminAccountAuditPage.tsx
+│   │   │   │   ├── AdminOverviewPage.tsx
+│   │   │   │   ├── AdminPermissionsPage.tsx
+│   │   │   │   └── AdminUsersPage.tsx
+│   │   │   ├── approver/
+│   │   │   │   ├── ApprovalDetailPage.tsx
+│   │   │   │   ├── ApprovalQueuePage.tsx
+│   │   │   │   └── ApproverDashboardPage.tsx
+│   │   │   ├── auth/
+│   │   │   │   ├── ForgotPasswordPage.tsx
+│   │   │   │   └── LoginPage.tsx
+│   │   │   ├── creator/
+│   │   │   │   ├── ContractTrackingPage.tsx
+│   │   │   │   ├── CreateContractPage.tsx
+│   │   │   │   ├── CreatorDashboardPage.tsx
+│   │   │   │   ├── EditContractPage.tsx
+│   │   │   │   ├── MyContractsPage.tsx
+│   │   │   │   └── TemplateSelectionPage.tsx
+│   │   │   ├── manager/
+│   │   │   │   ├── ApprovalMatrixPage.tsx
+│   │   │   │   ├── BusinessAuditPage.tsx
+│   │   │   │   ├── ContractMonitoringPage.tsx
+│   │   │   │   ├── ManagerDashboardPage.tsx
+│   │   │   │   ├── ObligationsPage.tsx
+│   │   │   │   ├── ReportsPage.tsx
+│   │   │   │   └── TemplatesPage.tsx
+│   │   │   ├── partner/
+│   │   │   │   ├── PartnerContractPage.tsx
+│   │   │   │   ├── PartnerExceptionPage.tsx
+│   │   │   │   └── PartnerVerifyPage.tsx
+│   │   │   ├── reviewer/
+│   │   │   │   ├── ReviewDetailPage.tsx
+│   │   │   │   ├── ReviewerDashboardPage.tsx
+│   │   │   │   └── ReviewQueuePage.tsx
+│   │   │   └── shared/
+│   │   │       ├── ContractDetailPage.tsx
+│   │   │       ├── ContractsListPage.tsx
+│   │   │       ├── ForbiddenPage.tsx
+│   │   │       ├── NotFoundPage.tsx
+│   │   │       ├── NotificationsPage.tsx
+│   │   │       └── ProfilePage.tsx
+│   │   ├── routes/
+│   │   │   ├── AppRoutes.tsx
+│   │   │   └── ProtectedRoute.tsx
+│   │   ├── styles/
+│   │   │   └── README.md
+│   │   ├── types/
+│   │   │   ├── api.ts
+│   │   │   ├── auth.ts
+│   │   │   ├── contract.ts
+│   │   │   ├── template.ts
+│   │   │   └── workflow.ts
+│   │   ├── utils/
+│   │   │   ├── format.ts
+│   │   │   └── validation.ts
+│   │   ├── App.tsx
+│   │   ├── index.css
+│   │   └── main.tsx
+│   ├── ui/
+│   │   └── index.html
+│   ├── .env.example
+│   ├── .gitignore
+│   ├── .oxlintrc.json
+│   ├── index.html
+│   ├── package-lock.json
+│   ├── package.json
+│   ├── README.md
+│   ├── tsconfig.app.json
+│   ├── tsconfig.json
+│   ├── tsconfig.node.json
+│   └── vite.config.ts
+├── .gitignore
+├── README.md
+└── Thu_vien_CLM_UED.md

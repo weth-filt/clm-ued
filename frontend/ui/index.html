@@ -1,0 +1,613 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Tổng quan hợp đồng</title>
+    <meta
+      name="claude:search"
+      content="Giao diện bảng điều khiển quản lý hợp đồng (CLM) cho trường đại học. Gồm thanh bên, thẻ số liệu theo trạng thái, biểu đồ thanh, mốc thời hạn, hồ sơ cần xử lý và hợp đồng gần đây." />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap"
+      rel="stylesheet" />
+    <style>
+      :root {
+        --bg: #f6f7fb;
+        --card: #fff;
+        --line: #e8eaf1;
+        --text: #111827;
+        --mute: #5b6475;
+        --blue: #2563eb;
+        --soft: #eef1fd;
+        --red: #dc2626;
+        --green: #16a34a;
+        --amber: #d97706;
+        color-scheme: light;
+        box-sizing: border-box;
+        padding-top: env(safe-area-inset-top, 0px);
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme="light"]) {
+          --bg: #0f1320;
+          --card: #171c2b;
+          --line: #2a3145;
+          --text: #eef0f6;
+          --mute: #a3abbd;
+          --soft: #222a45;
+          color-scheme: dark;
+        }
+      }
+      :root[data-theme="dark"] {
+        --bg: #0f1320;
+        --card: #171c2b;
+        --line: #2a3145;
+        --text: #eef0f6;
+        --mute: #a3abbd;
+        --soft: #222a45;
+        color-scheme: dark;
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        font:
+          12px/1.45 "Be Vietnam Pro",
+          system-ui,
+          sans-serif;
+        background: var(--bg);
+        color: var(--text);
+      }
+      svg {
+        width: 14px;
+        height: 14px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.8;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        flex: none;
+      }
+      button,
+      input {
+        font: inherit;
+        color: inherit;
+      }
+      button {
+        cursor: pointer;
+      }
+      .app {
+        display: grid;
+        grid-template-columns: 200px 1fr;
+        min-height: 100vh;
+      }
+      aside {
+        background: var(--card);
+        border-right: 1px solid var(--line);
+        display: flex;
+        flex-direction: column;
+        padding: 8px;
+      }
+      .brand,
+      .user,
+      header,
+      .crumb,
+      .search,
+      nav a,
+      .row,
+      .head {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .brand {
+        margin-bottom: 14px;
+      }
+      .logo {
+        background: var(--blue);
+        color: #fff;
+        border-radius: 6px;
+        padding: 7px;
+        display: flex;
+      }
+      small {
+        display: block;
+        color: var(--mute);
+        font-size: 10.5px;
+      }
+      nav a {
+        padding: 9px 10px;
+        border-radius: 6px;
+        color: inherit;
+        text-decoration: none;
+        font-weight: 500;
+      }
+      nav a.on {
+        background: var(--soft);
+        font-weight: 600;
+      }
+      nav b {
+        margin-left: auto;
+        font-size: 10px;
+        border-radius: 9px;
+        padding: 0 7px;
+        background: #fef0bf;
+        color: #854d0e;
+      }
+      nav b.n {
+        background: var(--blue);
+        color: #fff;
+      }
+      .role {
+        margin-top: auto;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        padding: 7px 10px;
+        font-weight: 600;
+      }
+      .role small {
+        font-weight: 400;
+      }
+      header {
+        background: var(--card);
+        border-bottom: 1px solid var(--line);
+        padding: 8px 14px;
+        flex-wrap: wrap;
+      }
+      .crumb {
+        color: var(--mute);
+        margin-right: auto;
+      }
+      .crumb strong {
+        color: var(--text);
+      }
+      .search {
+        background: var(--bg);
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        padding: 6px 10px;
+        width: 170px;
+        min-width: 0;
+      }
+      .search input {
+        border: 0;
+        background: none;
+        width: 100%;
+      }
+      .bell {
+        position: relative;
+        background: none;
+        border: 0;
+        padding: 6px;
+      }
+      .bell::after {
+        content: "";
+        position: absolute;
+        width: 6px;
+        height: 6px;
+        background: var(--red);
+        border-radius: 50%;
+        top: 4px;
+        right: 5px;
+      }
+      .ava {
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        background: var(--soft);
+        display: grid;
+        place-items: center;
+        font-weight: 600;
+        font-size: 10px;
+      }
+      main {
+        padding: 14px;
+        min-width: 0;
+      }
+      .head {
+        justify-content: space-between;
+        flex-wrap: wrap;
+        margin-bottom: 12px;
+      }
+      h1 {
+        font-size: 19px;
+      }
+      h2 {
+        font-size: 12.5px;
+      }
+      .head p {
+        color: var(--mute);
+      }
+      .btn {
+        border: 1px solid var(--line);
+        background: var(--card);
+        border-radius: 6px;
+        padding: 5px 12px;
+        font-weight: 600;
+        display: inline-flex;
+        gap: 6px;
+        align-items: center;
+        white-space: nowrap;
+      }
+      .btn.p {
+        background: var(--blue);
+        border-color: var(--blue);
+        color: #fff;
+      }
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(6, 1fr);
+        gap: 8px;
+        margin-bottom: 12px;
+      }
+      .card,
+      .stat {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+      }
+      .stat {
+        padding: 8px 10px;
+      }
+      .stat .row {
+        justify-content: space-between;
+      }
+      .stat strong {
+        font-size: 18px;
+        display: block;
+        margin: 2px 0;
+      }
+      .grid {
+        display: grid;
+        gap: 12px;
+        margin-bottom: 12px;
+      }
+      .g1 {
+        grid-template-columns: 2.1fr 1fr;
+      }
+      .g2 {
+        grid-template-columns: 1fr 1fr;
+      }
+      .card {
+        padding: 12px;
+        min-width: 0;
+      }
+      .card > .row {
+        justify-content: space-between;
+        margin-bottom: 12px;
+      }
+      .card a {
+        color: var(--blue);
+        text-decoration: none;
+        font-weight: 500;
+      }
+      .bar {
+        display: grid;
+        grid-template-columns: 90px 1fr 24px;
+        gap: 8px;
+        align-items: center;
+        margin: 4px 0;
+      }
+      .bar i {
+        height: 6px;
+        border-radius: 4px;
+        background: var(--bg);
+      }
+      .bar i::after {
+        content: "";
+        display: block;
+        height: 100%;
+        width: var(--w);
+        background: var(--c);
+        border-radius: 4px;
+      }
+      .bar span:last-child {
+        text-align: right;
+      }
+      .due {
+        border: 1px solid var(--line);
+        background: var(--bg);
+        border-radius: 6px;
+        padding: 7px 8px;
+        margin-top: 8px;
+      }
+      .due .row {
+        justify-content: space-between;
+      }
+      .due strong,
+      .todo strong {
+        display: block;
+        font-weight: 600;
+      }
+      code {
+        font:
+          500 10px ui-monospace,
+          monospace;
+        color: var(--blue);
+        white-space: nowrap;
+      }
+      .tag {
+        font-size: 10px;
+        font-weight: 600;
+        border-radius: 9px;
+        padding: 1px 8px;
+        white-space: nowrap;
+      }
+      .r {
+        background: #fde8e8;
+        color: #991b1b;
+      }
+      .y {
+        background: #fef3c7;
+        color: #854d0e;
+      }
+      .b {
+        background: #dbe6fe;
+        color: #1e40af;
+      }
+      .g {
+        background: #dcfce7;
+        color: #166534;
+      }
+      .s {
+        background: #e9ecf2;
+        color: #374151;
+      }
+      .todo {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 0;
+        border-top: 1px solid var(--line);
+      }
+      .scroll {
+        overflow-x: auto;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+      th {
+        text-align: left;
+        font-weight: 500;
+        color: var(--mute);
+        padding: 4px;
+      }
+      td {
+        padding: 8px 4px;
+        border-top: 1px solid var(--line);
+      }
+      th:last-child,
+      td:last-child {
+        text-align: right;
+      }
+      @media (max-width: 1000px) {
+        .stats {
+          grid-template-columns: repeat(3, 1fr);
+        }
+        .g1,
+        .g2 {
+          grid-template-columns: 1fr;
+        }
+      }
+      @media (max-width: 640px) {
+        .app {
+          display: block;
+        }
+        aside {
+          border-right: 0;
+        }
+        nav {
+          display: flex;
+          overflow-x: auto;
+        }
+        nav a {
+          white-space: nowrap;
+        }
+        .role {
+          display: none;
+        }
+        .stats {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <aside>
+        <div class="brand">
+          <span class="logo"><svg data-i="doc"></svg></span>
+          <div><strong>CLM – UED</strong><small>Đại học Sư phạm ĐN</small></div>
+        </div>
+        <nav>
+          <a class="on" href="#"><svg data-i="grid"></svg>Tổng quan</a>
+          <a href="#"><svg data-i="doc"></svg>Hợp đồng của tôi</a>
+          <a href="#"><svg data-i="plus"></svg>Tạo hợp đồng</a>
+          <a href="#"><svg data-i="folder"></svg>Thư viện mẫu</a>
+          <a href="#"><svg data-i="edit"></svg>Yêu cầu chỉnh sửa<b>2</b></a>
+          <a href="#"><svg data-i="clock"></svg>Theo dõi thời hạn</a>
+          <a href="#"><svg data-i="bell"></svg>Thông báo<b class="n">3</b></a>
+        </nav>
+        <div class="role">
+          <small>Vai trò hiện tại</small>Người tạo hợp đồng
+        </div>
+      </aside>
+      <div style="min-width: 0">
+        <header>
+          <div class="crumb">
+            CLM – UED <span>›</span> Người tạo hợp đồng <span>›</span>
+            <strong>Tổng quan</strong>
+          </div>
+          <label class="search"
+            ><svg data-i="search"></svg
+            ><input
+              placeholder="Tìm mã hợp đồng, đối tác..."
+              aria-label="Tìm kiếm"
+          /></label>
+          <button class="bell" aria-label="Thông báo">
+            <svg data-i="bell"></svg>
+          </button>
+          <div class="user">
+            <span class="ava">NA</span>
+            <div>
+              <strong>Nguyễn Văn An</strong><small>Phòng KH – Tài chính</small>
+            </div>
+          </div>
+        </header>
+        <main>
+          <div class="head">
+            <div>
+              <h1>Tổng quan hợp đồng</h1>
+              <p>
+                Theo dõi tiến độ soạn thảo, thẩm định và thời hạn các hợp đồng
+                thuộc phạm vi phụ trách.
+              </p>
+            </div>
+            <button class="btn p">＋ Tạo hợp đồng</button>
+          </div>
+          <section class="stats" id="stats"></section>
+          <div class="grid g1">
+            <section class="card">
+              <div class="row">
+                <h2>Số lượng hợp đồng theo trạng thái</h2>
+                <small>Tổng: 49 hồ sơ</small>
+              </div>
+              <div id="bars"></div>
+            </section>
+            <section class="card">
+              <div class="row" style="margin: 0">
+                <h2>Mốc thời hạn sắp đến</h2>
+                <a href="#">Xem tất cả</a>
+              </div>
+              <div class="due">
+                <div class="row">
+                  <code>HĐ-2026-019</code><span class="tag r">Còn 2 ngày</span>
+                </div>
+                <strong>Hợp đồng thỉnh giảng Khoa Toán – Tin</strong
+                ><small>Hạn bổ sung phụ lục: 30/12/2026</small>
+              </div>
+              <div class="due">
+                <div class="row">
+                  <code>HĐ-2026-012</code><span class="tag y">Còn 5 ngày</span>
+                </div>
+                <strong>Mua sắm thiết bị phòng thí nghiệm</strong
+                ><small>Hạn nghiệm thu đợt 1: 02/01/2027</small>
+              </div>
+            </section>
+          </div>
+          <div class="grid g2">
+            <section class="card">
+              <div class="row">
+                <h2>Hồ sơ cần xử lý</h2>
+                <small>3 hồ sơ</small>
+              </div>
+              <div class="todo">
+                <div>
+                  <code>HĐ-2026-019</code>
+                  <span class="tag r">Cần chỉnh sửa</span
+                  ><strong>Hợp đồng thỉnh giảng học phần Giải tích hàm</strong
+                  ><small>Thẩm định yêu cầu bổ sung mã số thuế cá nhân.</small>
+                </div>
+                <button class="btn">Chỉnh sửa</button>
+              </div>
+              <div class="todo">
+                <div>
+                  <code>HĐ-2026-021</code> <span class="tag s">Bản nháp</span
+                  ><strong
+                    >Hợp đồng bảo trì hệ thống điều hòa giảng đường</strong
+                  ><small>Đã nhập 3/5 bước, chưa gửi thẩm định.</small>
+                </div>
+                <button class="btn p">Tiếp tục</button>
+              </div>
+            </section>
+            <section class="card">
+              <div class="row">
+                <h2>Các hợp đồng gần đây</h2>
+                <a href="#">Xem tất cả</a>
+              </div>
+              <div class="scroll">
+                <table>
+                  <tr>
+                    <th>Mã</th>
+                    <th>Tên hợp đồng</th>
+                    <th>Trạng thái</th>
+                  </tr>
+                  <tr>
+                    <td><code>HĐ-2026-022</code></td>
+                    <td>Hợp đồng NCKH cấp Bộ 2026</td>
+                    <td><span class="tag b">Chờ thẩm định</span></td>
+                  </tr>
+                  <tr>
+                    <td><code>HĐ-2026-018</code></td>
+                    <td>Cung cấp máy chiếu phòng B204</td>
+                    <td><span class="tag g">Đã duyệt</span></td>
+                  </tr>
+                  <tr>
+                    <td><code>HĐ-2026-015</code></td>
+                    <td>Hợp đồng lao động chuyên môn CNTT</td>
+                    <td><span class="tag y">Chờ đối tác</span></td>
+                  </tr>
+                </table>
+              </div>
+            </section>
+          </div>
+        </main>
+      </div>
+    </div>
+    <script>
+      const stats = [
+        ["Bản nháp", 5, "Chưa gửi xử lý", "doc", "var(--mute)"],
+        ["Chờ đối tác", 3, "Đang bổ sung OTP", "hour", "var(--blue)"],
+        ["Chờ thẩm định", 7, "Đang kiểm tra", "list", "var(--blue)"],
+        ["Cần chỉnh sửa", 2, "Ưu tiên xử lý", "alert", "var(--red)"],
+        ["Chờ duyệt", 4, "Đã qua thẩm định", "check", "var(--blue)"],
+        ["Đã duyệt", 28, "Đang có hiệu lực", "check", "var(--green)"],
+      ];
+      document.getElementById("stats").innerHTML = stats
+        .map(([n, v, s, i, c]) => {
+          const red = i === "alert" ? `style="color:var(--red)"` : "";
+          return `<div class="stat"><div class="row">${n}<svg data-i="${i}" style="color:${c}"></svg></div><strong ${red}>${v}</strong><small ${red}>${s}</small></div>`;
+        })
+        .join("");
+      const bars = [
+        ["Đã duyệt", 28, 78, "var(--green)"],
+        ["Chờ thẩm định", 7, 28, "var(--blue)"],
+        ["Bản nháp", 5, 20, "#64748b"],
+        ["Chờ duyệt", 4, 16, "#5b8def"],
+        ["Chờ đối tác", 3, 12, "var(--amber)"],
+        ["Cần chỉnh sửa", 2, 8, "var(--red)"],
+      ];
+      document.getElementById("bars").innerHTML = bars
+        .map(
+          ([n, v, w, c]) =>
+            `<div class="bar"><span>${n}</span><i style="--w:${w}%;--c:${c}"></i><span>${v}</span></div>`,
+        )
+        .join("");
+      const icons = {
+        doc: "M6 2h9l4 4v16H6zM9 11h7M9 15h7",
+        grid: "M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z",
+        plus: "M12 3a9 9 0 100 18 9 9 0 000-18M8 12h8M12 8v8",
+        folder: "M3 6h6l2 2h10v11H3z",
+        edit: "M4 6h11M4 11h7M4 16h5M14 18l6-6 2 2-6 6h-2z",
+        clock: "M12 3a9 9 0 100 18 9 9 0 000-18M12 7v5l3 2",
+        bell: "M6 17V10a6 6 0 0112 0v7l2 1H4zM10 21h4",
+        search: "M11 4a7 7 0 100 14 7 7 0 000-14M16 16l5 5",
+        hour: "M6 3h12M6 21h12M8 3c0 5 8 6 8 9s-8 4-8 9M16 3c0 5-8 6-8 9s8 4 8 9",
+        list: "M3 5h18v14H3zM7 10l1 1 2-2M13 10h5M13 14h5",
+        alert: "M12 3a9 9 0 100 18 9 9 0 000-18M12 7v6M12 16v1",
+        check: "M12 3a9 9 0 100 18 9 9 0 000-18M8 12l3 3 5-6",
+      };
+      document.querySelectorAll("svg[data-i]").forEach((s) => {
+        s.setAttribute("viewBox", "0 0 24 24");
+        s.setAttribute("aria-hidden", "true");
+        s.innerHTML = `<path d="${icons[s.dataset.i]}"/>`;
+      });
+    </script>
+  </body>
+</html>

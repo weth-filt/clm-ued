@@ -1,0 +1,98 @@
+/* ===============================
+   BẢNG THÔNG BÁO NHANH
+================================ */
+
+.portal-navigation .portal-notification-popover {
+  display: flex;
+  flex-direction: column;
+
+  max-height: min(510px, 65vh);
+  max-height: min(510px, 65dvh);
+}
+
+/* Giữ cố định đầu và cuối bảng */
+
+.portal-notification-popover .portal-popover-header,
+.portal-notification-popover .portal-popover-tools,
+.portal-notification-popover .portal-popover-footer {
+  flex: 0 0 auto;
+}
+
+/* Chỉ cuộn danh sách thông báo */
+
+.portal-notification-popover .portal-popover-list {
+  flex: 1 1 auto;
+
+  min-height: 0;
+  max-height: 320px;
+
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+/* ===============================
+   TRUNG TÂM THÔNG BÁO
+================================ */
+
+.portal-notifications-page .portal-notifications-list {
+  max-height: min(620px, 60vh);
+  max-height: min(620px, 60dvh);
+
+  min-height: 0;
+
+  overflow-y: auto;
+  overflow-x: hidden;
+
+  grid-auto-rows: max-content;
+}
+
+/* ===============================
+   THANH CUỘN DÙNG CHUNG
+================================ */
+
+.portal-notification-popover .portal-popover-list,
+.portal-notifications-page .portal-notifications-list {
+  scrollbar-width: thin;
+  scrollbar-color: #a7bbca #edf3f7;
+
+  overscroll-behavior-y: contain;
+  scrollbar-gutter: stable;
+}
+
+/* Chiều rộng thanh cuộn */
+
+.portal-popover-list::-webkit-scrollbar,
+.portal-notifications-list::-webkit-scrollbar {
+  width: 6px;
+}
+
+/* Nền thanh cuộn */
+
+.portal-popover-list::-webkit-scrollbar-track,
+.portal-notifications-list::-webkit-scrollbar-track {
+  background: #edf3f7;
+  border-radius: 10px;
+}
+
+/* Thanh trượt */
+
+.portal-popover-list::-webkit-scrollbar-thumb,
+.portal-notifications-list::-webkit-scrollbar-thumb {
+  background: #a7bbca;
+  border-radius: 10px;
+}
+
+/* Khi đưa chuột vào */
+
+.portal-popover-list::-webkit-scrollbar-thumb:hover,
+.portal-notifications-list::-webkit-scrollbar-thumb:hover {
+  background: #658ca7;
+}
+
+/* Hỗ trợ cuộn bằng bàn phím */
+
+.portal-popover-list:focus-visible,
+.portal-notifications-list:focus-visible {
+  outline: 2px solid #245f91;
+  outline-offset: -2px;
+}

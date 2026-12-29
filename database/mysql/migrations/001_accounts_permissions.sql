@@ -1,0 +1,2 @@
+-- TODO: Tài khoản, vai trò và quyền.
+-- Chưa có schema hoặc dữ liệu thực thi.

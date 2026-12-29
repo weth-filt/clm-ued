@@ -1,0 +1,2 @@
+-- TODO: Mẫu, trường động, điều khoản, hợp đồng.
+-- Chưa có schema hoặc dữ liệu thực thi.

@@ -1,0 +1,378 @@
+/* ==================================
+   NÂNG CẤP GIAO DIỆN NGƯỜI THẨM ĐỊNH
+================================== */
+
+.rv-app {
+  padding: 16px;
+  font-size: 15px;
+  min-height: 100vh;
+}
+
+.rv-shell {
+  max-width: none;
+  width: 100%;
+  min-height: calc(100vh - 32px);
+  display: flex;
+  flex-direction: column;
+}
+
+.rv-main {
+  flex: 1;
+  min-height: 0;
+  padding: 24px;
+}
+
+/* HEADER */
+
+.rv-header-top {
+  min-height: 94px;
+  padding: 12px 24px;
+}
+
+.rv-logo {
+  width: 70px;
+  height: 70px;
+  object-fit: contain;
+}
+
+.rv-brand-text strong {
+  font-size: 20px;
+}
+
+.rv-brand-text span {
+  font-size: 13px;
+}
+
+.rv-brand-text small {
+  font-size: 11px;
+}
+
+.rv-account h2 {
+  font-size: 23px;
+}
+
+.rv-account span,
+.rv-account p {
+  font-size: 14px;
+}
+
+.rv-portal-title {
+  font-size: 14px;
+  padding: 11px;
+}
+
+/* TIÊU ĐỀ */
+
+.rv-welcome h1 {
+  font-size: 26px;
+  margin-bottom: 8px;
+}
+
+.rv-welcome p {
+  font-size: 15px;
+  margin-bottom: 16px;
+}
+
+.rv-tabs {
+  margin-bottom: 18px;
+  padding-bottom: 12px;
+}
+
+.rv-tabs button {
+  font-size: 14px;
+}
+
+.rv-page-heading {
+  font-size: 18px;
+  padding: 13px 18px;
+}
+
+.rv-back-bar {
+  font-size: 14px;
+  margin-bottom: 16px;
+}
+
+/* Ô CHỨC NĂNG TRANG CHỦ */
+
+.rv-home-grid {
+  grid-template-columns:
+    repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.rv-feature-card {
+  min-height: 165px;
+  padding: 18px 12px;
+  justify-content: center;
+}
+
+.rv-feature-icon {
+  width: 60px;
+  height: 60px;
+  margin-bottom: 12px;
+}
+
+.rv-feature-card h3 {
+  font-size: 16px;
+  margin-bottom: 6px;
+}
+
+.rv-feature-card p {
+  font-size: 14px;
+}
+
+/* HỒ SƠ VÀ THÔNG BÁO TRÊN TRANG CHỦ */
+
+.rv-dashboard-preview {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 18px;
+  margin-top: 20px;
+}
+
+.rv-dashboard-preview > .rv-panel {
+  min-width: 0;
+  background: white;
+}
+
+.rv-preview-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 4px;
+  border-bottom: 1px solid #e5eaf0;
+  color: #263746;
+  text-decoration: none;
+}
+
+.rv-preview-item:hover {
+  background: #f0f5fa;
+}
+
+.rv-preview-content {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  gap: 6px;
+}
+
+.rv-preview-content strong {
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.rv-preview-content span {
+  font-size: 12px;
+  color: #687784;
+}
+
+.rv-preview-link {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  margin-top: 14px;
+  color: #245f91;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* BẢNG DỮ LIỆU */
+
+.rv-table {
+  width: 100%;
+  min-width: 980px;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.rv-table th {
+  font-size: 14px;
+  padding: 15px 12px;
+}
+
+.rv-table td {
+  font-size: 14px;
+  padding: 14px 12px;
+  line-height: 1.65;
+}
+
+.rv-table th:first-child,
+.rv-table td:first-child {
+  min-width: 135px;
+}
+
+.rv-table th:nth-child(2),
+.rv-table td:nth-child(2) {
+  min-width: 240px;
+}
+
+.rv-contract-code {
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.rv-table tbody tr:hover {
+  background: #eaf2f9;
+}
+
+/* TRẠNG THÁI VÀ BUTTON */
+
+.rv-badge {
+  font-size: 12px;
+  padding: 6px 9px;
+}
+
+.rv-btn {
+  min-height: 38px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.rv-btn-small {
+  font-size: 13px;
+  padding: 7px 12px;
+}
+
+/* CHI TIẾT HỒ SƠ */
+
+.rv-detail-grid {
+  grid-template-columns: 1.5fr 1fr;
+  gap: 20px;
+  padding: 16px;
+}
+
+.rv-panel {
+  padding: 18px;
+}
+
+.rv-panel > h3 {
+  font-size: 16px;
+}
+
+.rv-panel h4 {
+  font-size: 15px;
+}
+
+.rv-panel p,
+.rv-panel li {
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.rv-party-grid strong {
+  font-size: 14px;
+}
+
+.rv-clause-normal strong,
+.rv-clause-warning strong {
+  font-size: 14px;
+}
+
+.rv-document-clause {
+  font-size: 16px;
+}
+
+.rv-document-clause p {
+  font-size: 16px;
+}
+
+.rv-contract-document {
+  padding: 24px;
+}
+
+.rv-attachment,
+.rv-version-row {
+  font-size: 14px;
+}
+
+.rv-label,
+.rv-text-link {
+  font-size: 14px;
+}
+
+.rv-input,
+.rv-textarea {
+  font-size: 14px;
+  line-height: 1.65;
+}
+
+.rv-action-bar p {
+  font-size: 13px;
+}
+
+/* SO SÁNH PHIÊN BẢN */
+
+.rv-compare-head h3 {
+  font-size: 16px;
+}
+
+.rv-compare-clause strong {
+  font-size: 14px;
+}
+
+.rv-compare-clause p {
+  font-size: 14px;
+}
+
+/* FOOTER */
+
+.rv-permission {
+  font-size: 13px;
+  margin-top: 18px;
+  padding-top: 14px;
+}
+
+.rv-footer {
+  font-size: 12px;
+  padding: 12px 24px;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 1100px) {
+  .rv-home-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .rv-detail-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .rv-dashboard-preview {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 700px) {
+  .rv-app {
+    padding: 0;
+  }
+
+  .rv-shell {
+    min-height: 100vh;
+  }
+
+  .rv-main {
+    padding: 14px;
+  }
+
+  .rv-home-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .rv-brand-text strong {
+    font-size: 16px;
+  }
+
+  .rv-logo {
+    width: 50px;
+    height: 50px;
+  }
+
+  .rv-preview-item {
+    flex-wrap: wrap;
+  }
+}

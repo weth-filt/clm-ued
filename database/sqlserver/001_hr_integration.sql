@@ -1,0 +1,2 @@
+-- TODO: Tích hợp dữ liệu nhân sự; chờ schema và quyền truy cập chính thức.
+-- Chưa có schema hoặc dữ liệu thực thi.

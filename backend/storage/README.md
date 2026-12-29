@@ -1,0 +1,1 @@
+Lưu trữ tệp riêng tư. uploads chứa file người dùng gửi, exports chứa file xuất, temp chứa file tạm, logs chứa log cục bộ. Không phục vụ trực tiếp các folder này như public; kiểm tra phân quyền trước khi tải.

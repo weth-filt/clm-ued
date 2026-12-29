@@ -1,0 +1,2 @@
+-- TODO: Lời mời, OTP, ngoại lệ, nghĩa vụ.
+-- Chưa có schema hoặc dữ liệu thực thi.
