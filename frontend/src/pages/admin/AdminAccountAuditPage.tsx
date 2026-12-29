@@ -17,6 +17,8 @@ export default function AdminAccountAuditPage() {
 
   return (
     <div>
+      <div className='ad-section-banner'>Lịch sử cấp quyền &amp; Thay đổi tài khoản</div>
+
       <div className='ad-page-head'>
         <div>
           <h1>Lịch sử Cấp quyền &amp; Thay đổi Tài khoản</h1>

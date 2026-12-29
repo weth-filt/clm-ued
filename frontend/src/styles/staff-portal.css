@@ -1,0 +1,252 @@
+.ued-staff-portal {
+  width: calc(100% - 40px);
+  max-width: 1440px;
+  margin: 16px auto 28px;
+  border: 1px solid #c9d7e4;
+  background: #f4f6f9;
+  color: #1e293b;
+  font-family: "Segoe UI", Arial, Helvetica, sans-serif;
+}
+
+.ued-staff-portal,
+.ued-staff-portal * {
+  box-sizing: border-box;
+}
+
+.ued-staff-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 15px 26px;
+  background: linear-gradient(90deg, #06426d 0%, #0b5387 60%, #094a79 100%);
+  color: #ffffff;
+}
+
+.ued-staff-brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  text-decoration: none;
+  color: #ffffff;
+}
+
+.ued-staff-logo {
+  width: 70px;
+  height: 70px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: #ffffff;
+  padding: 2px;
+  flex-shrink: 0;
+}
+
+.ued-staff-brand-text {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.ued-staff-brand-text span {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #e2eff8;
+}
+
+.ued-staff-brand-text strong {
+  font-size: 22px;
+  font-weight: 800;
+  color: #ffffff;
+  line-height: 1.15;
+}
+
+.ued-staff-brand-text small {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #dbeafe;
+}
+
+.ued-staff-role-heading {
+  margin: 0;
+  font-size: 25px;
+  font-weight: 500;
+  color: #ffffff;
+  text-align: right;
+}
+
+.ued-staff-substrip {
+  padding: 9px 20px;
+  background: #1e5b88;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+  text-align: center;
+  font-family: "Times New Roman", Georgia, serif;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.ued-staff-main {
+  padding: 28px 34px 36px;
+  min-height: 370px;
+  background: #f4f6f9;
+}
+
+.ued-staff-welcome h1 {
+  margin: 0 0 6px;
+  font-family: "Times New Roman", Georgia, serif;
+  font-size: 23px;
+  font-weight: 700;
+  color: #0f2942;
+}
+
+.ued-staff-welcome p {
+  margin: 0 0 18px;
+  font-family: "Times New Roman", Georgia, serif;
+  font-size: 15.5px;
+  color: #475569;
+}
+
+.ued-staff-category-bar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid #dbe3ec;
+  margin-bottom: 22px;
+}
+
+.ued-staff-cat-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 20px;
+  border-radius: 5px;
+  background: #1d5d8c;
+  color: #ffffff;
+  font-family: "Times New Roman", Georgia, serif;
+  font-size: 14.5px;
+  font-weight: 700;
+}
+
+.ued-staff-cat-label {
+  font-family: "Times New Roman", Georgia, serif;
+  font-size: 14.5px;
+  color: #334155;
+}
+
+.ued-staff-tiles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+}
+
+.ued-app-tile {
+  width: 160px;
+  min-height: 162px;
+  padding: 18px 12px 15px;
+  background: #ffffff;
+  border: 1px solid #c5d5e5;
+  border-radius: 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  text-align: center;
+  text-decoration: none;
+  color: #1e293b;
+  box-shadow: 0 2px 6px rgba(15, 45, 75, 0.05);
+  transition: border-color 0.15s, background-color 0.15s, transform 0.15s,
+    box-shadow 0.15s;
+}
+
+.ued-app-tile:hover {
+  border-color: #1d5d8c;
+  background: #f4f9fe;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 18px rgba(15, 58, 97, 0.12);
+}
+
+.ued-app-tile:focus-visible {
+  outline: 2px solid #1d5d8c;
+  outline-offset: 2px;
+}
+
+.ued-app-icon-badge {
+  width: 74px;
+  height: 74px;
+  border-radius: 15px;
+  background: linear-gradient(180deg, #1aa3dc 0%, #0e69a6 65%, #095184 100%);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.45),
+    0 4px 10px rgba(9, 72, 119, 0.28);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  color: #ffffff;
+  margin-bottom: 11px;
+}
+
+.ued-app-icon-badge strong {
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  line-height: 1;
+}
+
+.ued-app-tile-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: #0b4f80;
+  margin-bottom: 4px;
+}
+
+.ued-app-tile-sub {
+  font-family: "Times New Roman", Georgia, serif;
+  font-size: 13px;
+  line-height: 1.35;
+  color: #64748b;
+}
+
+.ued-staff-note-strip {
+  padding: 13px 34px;
+  background: #eef2f6;
+  border-top: 1px solid #dde5ee;
+  color: #475569;
+  font-family: "Times New Roman", Georgia, serif;
+  font-size: 13.5px;
+}
+
+.ued-staff-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 12px 26px;
+  background: #ffffff;
+  border-top: 2px solid #1d5d8c;
+  color: #334155;
+  font-size: 13px;
+}
+
+@media (max-width: 720px) {
+  .ued-staff-portal {
+    width: calc(100% - 16px);
+    margin: 8px auto;
+  }
+
+  .ued-staff-banner {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .ued-staff-role-heading {
+    text-align: left;
+    font-size: 20px;
+  }
+
+  .ued-staff-main {
+    padding: 20px 16px;
+  }
+}

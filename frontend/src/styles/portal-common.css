@@ -17,8 +17,11 @@
 }
 
 .portal-system-name {
-  font-size: 13px;
-  font-weight: 600;
+  font-family: "Times New Roman", Georgia, serif;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
 }
 
 .portal-nav-actions {

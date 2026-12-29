@@ -79,6 +79,8 @@ export default function AdminUsersPage() {
 
   return (
     <div>
+      <div className='ad-section-banner'>Quản lý tài khoản Cán bộ &amp; Đối tác</div>
+
       {notice && (
         <div
           className={`ad-notice ${notice.type}`}

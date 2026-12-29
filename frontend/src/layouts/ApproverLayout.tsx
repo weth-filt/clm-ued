@@ -38,7 +38,7 @@ export default function ApproverLayout({
         accountName: userName,
         onLogout,
 
-        leadingAction: <Link to='/approver'>Trang chủ chức năng</Link>,
+        leadingAction: <Link to='/portal'>Trang cán bộ</Link>,
       }}
     />
   );

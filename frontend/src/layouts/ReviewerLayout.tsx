@@ -41,7 +41,7 @@ export default function ReviewerLayout({
         accountName: userName,
         onLogout,
 
-        leadingAction: <Link to='/reviewer'>Trang chủ chức năng</Link>,
+        leadingAction: <Link to='/portal'>Trang cán bộ</Link>,
       }}
     />
   );

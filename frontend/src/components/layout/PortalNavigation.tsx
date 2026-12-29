@@ -30,7 +30,7 @@ export default function PortalNavigation({
   leadingAction,
   onLogout,
 
-  systemName = "HỆ THỐNG QUẢN LÝ VÒNG ĐỜI HỢP ĐỒNG SỐ CLM – UED",
+  systemName = "HỆ THỐNG DÀNH CHO CÁN BỘ, GIẢNG VIÊN",
 
   accountLabel = "Tài khoản",
 
@@ -53,7 +53,7 @@ export default function PortalNavigation({
 
         {accountName && (
           <span>
-            {accountLabel}: {accountName}
+            {accountLabel} {accountName}
           </span>
         )}
 

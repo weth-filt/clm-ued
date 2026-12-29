@@ -18,6 +18,10 @@ import {
   getStoredToken,
   setStoredToken,
 } from "../api/http";
+import {
+  getOrCreateCloudDemoSnapshot,
+  readCloudDemoPasswords,
+} from "./AdminContext";
 
 export interface AuthUser {
   id: string;
@@ -301,15 +305,61 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         throw new Error("Không kết nối được máy chủ xác thực CLM.");
       }
 
+      const cloudSnap = getOrCreateCloudDemoSnapshot();
+      const cloudPwMap = readCloudDemoPasswords();
+      const matchedAcc = cloudSnap.accounts.find(
+        (acc) =>
+          acc.status !== "deleted" &&
+          [acc.username, acc.email, acc.employeeCode].some(
+            (val) => val.toLowerCase() === normalized,
+          ),
+      );
+
+      if (matchedAcc) {
+        if (matchedAcc.status === "locked") {
+          throw new Error("Tài khoản này hiện đang bị khóa bởi Quản trị viên.");
+        }
+        const assignedRole =
+          matchedAcc.id === "cb-admin-co"
+            ? "admin"
+            : matchedAcc.assignment?.active === false
+              ? "unassigned"
+              : (matchedAcc.assignment?.assignedRole ?? "unassigned");
+
+        if (!isUserRole(assignedRole)) {
+          throw new Error(
+            "Tài khoản chưa được Quản trị hệ thống cấp quyền sử dụng CLM.",
+          );
+        }
+
+        const expectedPw =
+          cloudPwMap[matchedAcc.id] ??
+          (matchedAcc.id === "cb-admin-co" ? "UED@Admin2026" : "UED@Demo2026!");
+
+        if (password !== expectedPw) {
+          throw new Error("Tên đăng nhập hoặc mật khẩu không chính xác.");
+        }
+
+        const fallbackUser: AuthUser = {
+          id: matchedAcc.id,
+          name: matchedAcc.fullName,
+          role: assignedRole,
+          department: matchedAcc.unitName,
+          username: matchedAcc.username,
+          employeeCode: matchedAcc.employeeCode,
+          email: matchedAcc.email,
+        };
+        acceptSession(fallbackUser, `demo_${matchedAcc.id}`);
+        return fallbackUser;
+      }
+
       const preset = DEMO_ACCOUNTS.find((acc) =>
         [acc.username, acc.email, acc.employeeCode].some(
           (val) => val.toLowerCase() === normalized,
         ),
       );
       if (!preset || preset.password !== password) {
-        throw new Error(
-          "Tên đăng nhập hoặc mật khẩu không đúng (Chế độ Cloud Demo).",
-        );
+        throw new Error("Tên đăng nhập hoặc mật khẩu không chính xác.");
       }
 
       const fallbackUser: AuthUser = {

@@ -58,6 +58,8 @@ interface BaseLayoutProps {
 
   navigation: PortalNavigationProps;
 
+  subHeader?: ReactNode;
+
   notifications?: NotificationFeed;
 }
 
@@ -65,6 +67,7 @@ export default function BaseLayout({
   variant,
   banner,
   navigation,
+  subHeader,
   notifications,
 }: BaseLayoutProps) {
   const [bannerExpanded, setBannerExpanded] = useState(true);
@@ -86,6 +89,8 @@ export default function BaseLayout({
           bannerExpanded={bannerExpanded}
           onToggleBanner={() => setBannerExpanded((v) => !v)}
         />
+
+        {subHeader}
       </header>
 
       <main className={cls.main}>

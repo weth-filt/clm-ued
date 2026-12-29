@@ -2,41 +2,27 @@ import { useState, type FormEvent } from "react";
 import { Link, Navigate, useNavigate } from "react-router-dom";
 
 import logo from "../../assets/logos/logo.jpg";
-import Card from "../../components/ui/Card";
-import { DEMO_ACCOUNTS } from "../../context/AuthContext";
 import { useAuth } from "../../hooks/useAuth";
-import { ROLE_HOME, type UserRole } from "../../constants/roles";
 
 import "../../styles/login-portal.css";
 
-const ROLE_BADGE_CLASS: Record<UserRole, string> = {
-  admin: "ui-badge ui-badge-red",
-  creator: "ui-badge ui-badge-blue",
-  reviewer: "ui-badge ui-badge-yellow",
-  approver: "ui-badge ui-badge-green",
-  manager: "ui-badge ui-badge-blue",
-  partner: "ui-badge ui-badge-gray",
-};
-
 export default function LoginPage() {
-  const {
-    user,
-    demoMode,
-    backendOnline,
-    isLocalHost,
-    loginWithCredentials,
-    loginQuickDemo,
-  } = useAuth();
+  const { user, loginWithCredentials } = useAuth();
   const navigate = useNavigate();
 
-  const [username, setUsername] = useState("admin");
-  const [password, setPassword] = useState("UED@Admin2026");
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   if (user) {
-    return <Navigate to={ROLE_HOME[user.role]} replace />;
+    return (
+      <Navigate
+        to={user.role === "partner" ? "/partner" : "/portal"}
+        replace
+      />
+    );
   }
 
   async function handleSubmit(e: FormEvent) {
@@ -45,27 +31,14 @@ export default function LoginPage() {
     setSubmitting(true);
     try {
       const loggedIn = await loginWithCredentials(username, password);
-      navigate(ROLE_HOME[loggedIn.role], { replace: true });
+      navigate(loggedIn.role === "partner" ? "/partner" : "/portal", {
+        replace: true,
+      });
     } catch (err) {
       setError(
         err instanceof Error
           ? err.message
-          : "Đăng nhập thất bại. Vui lòng kiểm tra lại thông tin.",
-      );
-    } finally {
-      setSubmitting(false);
-    }
-  }
-
-  async function handleQuickEnter(presetKey: string) {
-    setError(null);
-    setSubmitting(true);
-    try {
-      const loggedIn = await loginQuickDemo(presetKey);
-      navigate(ROLE_HOME[loggedIn.role], { replace: true });
-    } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Không thể chuyển nhanh phân hệ.",
+          : "Đăng nhập không thành công. Vui lòng kiểm tra lại tài khoản.",
       );
     } finally {
       setSubmitting(false);
@@ -73,210 +46,115 @@ export default function LoginPage() {
   }
 
   return (
-    <div className='clm-login-shell'>
-      <header className='clm-login-banner'>
-        <div className='clm-login-brand'>
-          <img
-            src={logo}
-            alt='Logo Trường Đại học Sư phạm – Đại học Đà Nẵng'
-            className='clm-login-logo'
-          />
-          <div className='clm-login-brand-text'>
-            <span>ĐẠI HỌC ĐÀ NẴNG</span>
-            <strong>TRƯỜNG ĐẠI HỌC SƯ PHẠM</strong>
-            <small>
-              HỆ THỐNG QUẢN LÝ VÒNG ĐỜI HỢP ĐỒNG HỢP NHẤT (CLM – UED)
-            </small>
-          </div>
-        </div>
-
-        <div className='clm-login-status-box'>
-          <span className='clm-login-status-pill'>
-            <span
-              className={`clm-login-status-dot ${
-                backendOnline === false ? "offline" : ""
-              }`}
+    <div className='ued-auth-page'>
+      <div className='ued-auth-frame'>
+        <header className='ued-auth-top-banner'>
+          <div className='ued-auth-brand'>
+            <img
+              src={logo}
+              alt='Logo Trường Đại học Sư phạm – Đại học Đà Nẵng'
+              className='ued-auth-logo'
             />
-            {backendOnline === true ?
-              "Đã kết nối Backend API (:4000) & Kho Nhân sự HEMIS (:4001)"
-            : backendOnline === false ?
-              "Chế độ Cloud Demo độc lập (Dữ liệu mẫu tương tác)"
-            : "Đang kiểm tra kết nối máy chủ..."}
-          </span>
-          <small style={{ color: "#dbeafe", fontSize: 12 }}>
-            Cổng đăng nhập tập trung tự động điều hướng theo đúng vai trò
-          </small>
-        </div>
-      </header>
-
-      <div className='clm-login-subbar'>
-        <span>
-          Một ứng dụng Web thống nhất cho cả <strong>6 vai trò</strong>: Admin ·
-          Người tạo · Người thẩm định · Người duyệt · Quản lý hệ thống · Đối tác
-        </span>
-
-        <div className='clm-login-subbar-links'>
-          <Link to='/partner/verify'>Cổng xác thực OTP Đối tác →</Link>
-          {isLocalHost && (
-            <a
-              href='http://localhost:8080'
-              target='_blank'
-              rel='noreferrer'>
-              Cổng Quản trị Trường độc lập (:8080) ↗
-            </a>
-          )}
-        </div>
-      </div>
-
-      <main className='clm-login-grid'>
-        <Card variant='shared' title='Đăng nhập tài khoản CLM – UED'>
-          {error && (
-            <div className='clm-login-error' role='alert'>
-              {error}
+            <div className='ued-auth-brand-text'>
+              <span className='ued-parent-org'>ĐẠI HỌC ĐÀ NẴNG</span>
+              <strong className='ued-school-name'>TRƯỜNG ĐẠI HỌC SƯ PHẠM</strong>
+              <span className='ued-sys-sub'>HỆ THỐNG TÍCH HỢP THÔNG TIN</span>
             </div>
-          )}
-
-          <form onSubmit={handleSubmit}>
-            <div className='ui-form-field'>
-              <label htmlFor='clm-username'>
-                Tên đăng nhập / Email / Mã cán bộ{" "}
-                <span className='ui-required'>*</span>
-              </label>
-              <input
-                id='clm-username'
-                className='ui-input'
-                type='text'
-                autoComplete='username'
-                placeholder='Ví dụ: admin hoặc nguoi-tao-a.demo'
-                value={username}
-                onChange={(e) => setUsername(e.target.value)}
-                required
-              />
-            </div>
-
-            <div className='ui-form-field'>
-              <label htmlFor='clm-password'>
-                Mật khẩu <span className='ui-required'>*</span>
-              </label>
-              <div className='clm-login-password-wrap'>
-                <input
-                  id='clm-password'
-                  className='ui-input'
-                  type={showPassword ? "text" : "password"}
-                  autoComplete='current-password'
-                  placeholder='Nhập mật khẩu xác thực'
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  required
-                />
-                <button
-                  type='button'
-                  className='clm-login-toggle-pw'
-                  onClick={() => setShowPassword((prev) => !prev)}>
-                  {showPassword ? "Ẩn" : "Hiện"}
-                </button>
-              </div>
-              <span className='ui-field-hint'>
-                Sau khi xác thực, hệ thống chuyển thẳng vào giao diện đúng vai
-                trò được Admin phân quyền.
-              </span>
-            </div>
-
-            <button
-              type='submit'
-              disabled={submitting}
-              className='ui-button ui-button-primary'
-              style={{ width: "100%", marginTop: 6 }}>
-              {submitting ? "Đang xác thực..." : "Đăng nhập vào hệ thống"}
-            </button>
-          </form>
-
-          <hr className='clm-login-divider' />
-
-          <div className='clm-login-extra-links'>
-            <Link to='/partner/verify'>
-              🔑 Đối tác bên ngoài truy cập bằng Mã mời &amp; OTP
-            </Link>
-            {isLocalHost && (
-              <a
-                href='http://localhost:8080'
-                target='_blank'
-                rel='noreferrer'>
-                🏫 Mở Server Trường mô phỏng PHP (:8080) ở tab mới
-              </a>
-            )}
           </div>
-        </Card>
 
-        {demoMode && (
-          <Card
-            variant='shared'
-            title='Truy cập nhanh 6 Phân hệ theo Vai trò (Tài khoản mẫu đồng bộ Backend)'>
-            <p style={{ marginTop: 0, marginBottom: 14, color: "#475569", fontSize: 13.5 }}>
-              Chọn <strong>Vào ngay</strong> để đăng nhập tự động vào phân hệ
-              tương ứng, hoặc bấm <strong>Điền TK</strong> để kiểm thử khung
-              đăng nhập bên trái:
-            </p>
+          <h2 className='ued-auth-banner-title'>Đăng nhập cán bộ</h2>
+        </header>
 
-            <div className='clm-role-cards'>
-              {DEMO_ACCOUNTS.map((acc) => (
-                <article key={acc.key} className='clm-role-card'>
-                  <div>
-                    <div className='clm-role-card-head'>
-                      <h3>{acc.roleTitle}</h3>
-                      <span className={ROLE_BADGE_CLASS[acc.role]}>
-                        {acc.role.toUpperCase()}
-                      </span>
-                    </div>
-                    <p>{acc.description}</p>
-                  </div>
+        <div className='ued-auth-subbar'>
+          <span className='ued-auth-subbar-title'>
+            HỆ THỐNG DÀNH CHO CÁN BỘ, GIẢNG VIÊN
+          </span>
 
-                  <div>
-                    <div className='clm-role-cred'>
-                      <div>
-                        TK: <code>{acc.username}</code> ({acc.employeeCode})
-                      </div>
-                      <div>
-                        MK: <code>{acc.password}</code>
-                      </div>
-                    </div>
+          <Link to='/partner/verify' className='ued-auth-partner-entry'>
+            Cổng xác thực dành cho Đối tác
+          </Link>
+        </div>
 
-                    <div className='clm-role-card-actions' style={{ marginTop: 10 }}>
-                      <button
-                        type='button'
-                        disabled={submitting}
-                        className='ui-button ui-button-secondary ui-button-sm'
-                        onClick={() => {
-                          setUsername(acc.username);
-                          setPassword(acc.password);
-                          setError(null);
-                        }}>
-                        Điền TK
-                      </button>
-
-                      <button
-                        type='button'
-                        disabled={submitting}
-                        className='ui-button ui-button-primary ui-button-sm'
-                        onClick={() => handleQuickEnter(acc.key)}>
-                        Vào ngay →
-                      </button>
-                    </div>
-                  </div>
-                </article>
-              ))}
+        <main className='ued-auth-stage'>
+          <section className='ued-auth-card' aria-label='Khung xác thực tài khoản'>
+            <div className='ued-auth-hero'>
+              <span className='ued-auth-pill'>UED · ĐẠI HỌC ĐÀ NẴNG</span>
+              <h2>Hệ thống Quản lý Hợp đồng CLM</h2>
+              <p>
+                Nền tảng khởi tạo, thẩm định, trình duyệt, ký kết và theo dõi
+                nghĩa vụ hợp đồng dành cho Cán bộ, Giảng viên &amp; Các đơn vị.
+              </p>
             </div>
-          </Card>
-        )}
-      </main>
 
-      <footer className='clm-login-footer'>
-        <span>Trường Đại học Sư phạm – Đại học Đà Nẵng (UED)</span>
-        <span>
-          Kiến trúc hợp nhất: Frontend (:5173) · Core API (:4000) · Kho HR HEMIS
-          (:4001) · Cổng Trường (:8080)
-        </span>
-      </footer>
+            <div className='ued-auth-form-pane'>
+              <span className='ued-auth-eyebrow'>CỔNG XÁC THỰC NỘI BỘ</span>
+              <h1>Đăng nhập hệ thống</h1>
+              <p className='ued-auth-desc'>
+                Dành cho cán bộ, giảng viên. Sử dụng tài khoản đã được cấp để
+                truy cập các chức năng.
+              </p>
+
+              {error && (
+                <div className='ued-auth-error' role='alert'>
+                  {error}
+                </div>
+              )}
+
+              <form onSubmit={handleSubmit}>
+                <div className='ued-auth-field'>
+                  <label htmlFor='clm-login-user'>Tên đăng nhập</label>
+                  <div className='ued-auth-input-wrap'>
+                    <input
+                      id='clm-login-user'
+                      className='ued-auth-input'
+                      type='text'
+                      autoComplete='username'
+                      placeholder='Nhập tên đăng nhập hoặc mã cán bộ'
+                      value={username}
+                      onChange={(e) => setUsername(e.target.value)}
+                      required
+                    />
+                  </div>
+                </div>
+
+                <div className='ued-auth-field'>
+                  <label htmlFor='clm-login-password'>Mật khẩu</label>
+                  <div className='ued-auth-input-wrap'>
+                    <input
+                      id='clm-login-password'
+                      className='ued-auth-input has-toggle'
+                      type={showPassword ? "text" : "password"}
+                      autoComplete='current-password'
+                      placeholder='Nhập mật khẩu'
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      required
+                    />
+                    <button
+                      type='button'
+                      className='ued-auth-pw-toggle'
+                      onClick={() => setShowPassword((prev) => !prev)}>
+                      {showPassword ? "Ẩn" : "Hiện"}
+                    </button>
+                  </div>
+                </div>
+
+                <button
+                  type='submit'
+                  disabled={submitting}
+                  className='ued-auth-submit'>
+                  {submitting ? "Đang xác thực..." : "Đăng nhập"}
+                </button>
+              </form>
+
+              <div className='ued-auth-partner-note'>
+                <span>Đối tác bên ngoài được mời?</span>
+                <Link to='/partner/verify'>Xác thực mã mời &amp; OTP</Link>
+              </div>
+            </div>
+          </section>
+        </main>
+      </div>
     </div>
   );
 }

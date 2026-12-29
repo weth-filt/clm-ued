@@ -66,7 +66,20 @@
 
 .ad-identity h2 {
   margin: 0;
-  font-size: 22px;
+  font-size: 25px;
+  font-weight: 500;
+}
+
+.ad-section-banner {
+  background: #245f91;
+  color: #ffffff;
+  text-align: center;
+  padding: 10px 18px;
+  margin-bottom: 16px;
+  font-family: "Times New Roman", Georgia, serif;
+  font-size: 16.5px;
+  font-weight: 700;
+  border-radius: 3px;
 }
 
 .ad-identity p {

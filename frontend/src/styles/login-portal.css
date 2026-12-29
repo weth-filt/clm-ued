@@ -1,277 +1,366 @@
-.clm-login-shell {
-  width: min(1240px, calc(100% - 32px));
-  margin: 20px auto 36px;
-  border: 1px solid #d6e0e7;
-  background: #f4f6f9;
-  color: #243746;
-  font: 15px/1.55 Arial, sans-serif;
-  border-radius: 6px;
-  overflow: hidden;
-  box-shadow: 0 8px 28px rgba(15, 38, 64, 0.06);
+.ued-auth-page {
+  min-height: 100vh;
+  background: #e6eef5;
+  padding: 0 18px 28px;
+  font-family: "Segoe UI", Arial, Helvetica, sans-serif;
+  color: #1e293b;
 }
 
-.clm-login-shell,
-.clm-login-shell * {
+.ued-auth-page,
+.ued-auth-page * {
   box-sizing: border-box;
 }
 
-.clm-login-banner {
+.ued-auth-frame {
+  max-width: 1420px;
+  margin: 0 auto;
+  background: linear-gradient(180deg, #e7eff6 0%, #eff4f8 100%);
+  border: 1px solid #c9d7e4;
+  border-top: none;
+  min-height: calc(100vh - 28px);
+  display: flex;
+  flex-direction: column;
+}
+
+/* Top UED Institutional Header */
+.ued-auth-top-banner {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 16px;
-  padding: 18px 26px;
-  background: #074c7c;
+  gap: 20px;
+  padding: 15px 28px;
+  background: linear-gradient(90deg, #06426d 0%, #0b5387 60%, #094a79 100%);
   color: #ffffff;
 }
 
-.clm-login-brand {
+.ued-auth-brand {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 15px;
 }
 
-.clm-login-logo {
-  width: 66px;
-  height: 66px;
-  object-fit: contain;
-  border-radius: 6px;
+.ued-auth-logo {
+  width: 74px;
+  height: 74px;
+  border-radius: 50%;
+  object-fit: cover;
   background: #ffffff;
-  padding: 4px;
+  padding: 2px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22);
+  flex-shrink: 0;
 }
 
-.clm-login-brand-text {
-  display: grid;
-  gap: 2px;
+.ued-auth-brand-text {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
 }
 
-.clm-login-brand-text span {
-  font-size: 12px;
-  letter-spacing: 0.04em;
+.ued-auth-brand-text .ued-parent-org {
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: #f1f5f9;
+}
+
+.ued-auth-brand-text .ued-school-name {
+  font-size: 25px;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  line-height: 1.15;
+  color: #ffffff;
+}
+
+.ued-auth-brand-text .ued-sys-sub {
+  font-size: 13.5px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
   color: #dbeafe;
 }
 
-.clm-login-brand-text strong {
-  font-size: 20px;
-}
-
-.clm-login-brand-text small {
-  font-size: 12px;
-  color: #e2eff8;
-}
-
-.clm-login-status-box {
-  text-align: right;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 6px;
-}
-
-.clm-login-status-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: 5px 12px;
-  border-radius: 999px;
-  font-size: 12px;
-  font-weight: 600;
-  background: rgba(255, 255, 255, 0.14);
+.ued-auth-banner-title {
+  margin: 0;
+  font-size: 26px;
+  font-weight: 500;
   color: #ffffff;
-  border: 1px solid rgba(255, 255, 255, 0.25);
+  letter-spacing: 0.01em;
 }
 
-.clm-login-status-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: #4ade80;
-}
-
-.clm-login-status-dot.offline {
-  background: #fbbf24;
-}
-
-.clm-login-subbar {
+/* Second Blue Bar matching QLHT UED */
+.ued-auth-subbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 12px;
-  padding: 10px 26px;
-  background: #236796;
+  padding: 10px 28px;
+  background: #286796;
+  border-top: 1px solid rgba(255, 255, 255, 0.16);
+  border-bottom: 1px solid #1e547d;
   color: #ffffff;
-  font-size: 13px;
 }
 
-.clm-login-subbar-links {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 14px;
+.ued-auth-subbar-title {
+  font-family: "Times New Roman", Georgia, serif;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
 }
 
-.clm-login-subbar-links a {
+.ued-auth-partner-entry {
+  color: #e2eff8;
+  font-size: 13.5px;
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.ued-auth-partner-entry:hover {
   color: #ffffff;
   text-decoration: underline;
-  font-weight: 600;
 }
 
-.clm-login-grid {
+/* Centered Split Authentication Card */
+.ued-auth-stage {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 44px 20px;
+}
+
+.ued-auth-card {
+  width: min(820px, 100%);
+  min-height: 430px;
   display: grid;
-  grid-template-columns: minmax(320px, 410px) 1fr;
-  gap: 22px;
-  padding: 24px 26px;
-  align-items: start;
+  grid-template-columns: 47% 53%;
+  background: #ffffff;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid #d5e0ea;
+  box-shadow: 0 18px 42px rgba(9, 44, 76, 0.11);
 }
 
-.clm-login-error {
-  margin-bottom: 14px;
-  padding: 11px 13px;
-  border-radius: 5px;
+.ued-auth-hero {
+  position: relative;
+  padding: 40px 34px;
+  background: linear-gradient(155deg, #053b63 0%, #0b5184 58%, #15669e 100%);
+  color: #ffffff;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.ued-auth-hero::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 34px;
+  width: 56px;
+  height: 5px;
+  border-radius: 0 0 4px 4px;
+  background: #eab308;
+}
+
+.ued-auth-pill {
+  display: inline-block;
+  align-self: flex-start;
+  padding: 5px 13px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.13);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: #e0f2fe;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  margin-bottom: 18px;
+}
+
+.ued-auth-hero h2 {
+  margin: 0 0 14px;
+  font-size: 25px;
+  line-height: 1.3;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.ued-auth-hero p {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.65;
+  color: #d6e8f6;
+}
+
+.ued-auth-form-pane {
+  padding: 38px 40px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  background: #ffffff;
+}
+
+.ued-auth-eyebrow {
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #245f91;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+
+.ued-auth-form-pane h1 {
+  margin: 0 0 8px;
+  font-size: 24px;
+  font-weight: 700;
+  color: #0f2942;
+}
+
+.ued-auth-desc {
+  margin: 0 0 22px;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: #64748b;
+}
+
+.ued-auth-error {
+  margin-bottom: 16px;
+  padding: 10px 13px;
+  border-radius: 6px;
   border: 1px solid #f5c2c7;
   background: #fff1f2;
   color: #b42318;
-  font-size: 13.5px;
+  font-size: 13px;
   line-height: 1.5;
 }
 
-.clm-login-password-wrap {
+.ued-auth-field {
+  margin-bottom: 16px;
+}
+
+.ued-auth-field label {
+  display: block;
+  margin-bottom: 7px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #1e293b;
+}
+
+.ued-auth-input-wrap {
   position: relative;
   display: flex;
   align-items: center;
 }
 
-.clm-login-password-wrap .ui-input {
-  padding-right: 64px;
-}
-
-.clm-login-toggle-pw {
-  position: absolute;
-  right: 8px;
-  padding: 4px 9px;
+.ued-auth-input {
+  width: 100%;
+  height: 44px;
+  padding: 0 14px;
   border: 1px solid #cbd5e1;
-  border-radius: 4px;
-  background: #f8fafc;
-  color: #245f91;
-  font-size: 12px;
-  font-weight: 600;
+  border-radius: 6px;
+  background: #eef3f9;
+  color: #0f172a;
+  font-size: 14.5px;
+  font-family: inherit;
+  outline: none;
+  transition: border-color 0.15s, background-color 0.15s, box-shadow 0.15s;
+}
+
+.ued-auth-input:focus {
+  background: #ffffff;
+  border-color: #1d5a8a;
+  box-shadow: 0 0 0 3px rgba(29, 90, 138, 0.14);
+}
+
+.ued-auth-input.has-toggle {
+  padding-right: 58px;
+}
+
+.ued-auth-pw-toggle {
+  position: absolute;
+  right: 10px;
+  border: none;
+  background: transparent;
+  color: #1d5a8a;
+  font-size: 13px;
+  font-weight: 700;
   cursor: pointer;
+  padding: 4px 6px;
 }
 
-.clm-login-divider {
-  margin: 18px 0 14px;
-  border: 0;
-  border-top: 1px solid #e2e8f0;
+.ued-auth-pw-toggle:hover {
+  text-decoration: underline;
 }
 
-.clm-login-extra-links {
+.ued-auth-submit {
+  width: 100%;
+  height: 45px;
+  margin-top: 6px;
+  border: none;
+  border-radius: 7px;
+  background: #1d5a8a;
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+  transition: background-color 0.15s;
+}
+
+.ued-auth-submit:hover:not(:disabled) {
+  background: #15476e;
+}
+
+.ued-auth-submit:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.ued-auth-partner-note {
+  margin-top: 16px;
+  padding-top: 13px;
+  border-top: 1px solid #eef2f6;
+  font-size: 13px;
+  color: #64748b;
   display: flex;
-  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
   gap: 8px;
-  font-size: 13.5px;
 }
 
-.clm-login-extra-links a {
-  color: #245f91;
+.ued-auth-partner-note a {
+  color: #1d5a8a;
   font-weight: 600;
   text-decoration: none;
 }
 
-.clm-login-extra-links a:hover {
+.ued-auth-partner-note a:hover {
   text-decoration: underline;
 }
 
-.clm-role-cards {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(245px, 1fr));
-  gap: 14px;
-}
+@media (max-width: 780px) {
+  .ued-auth-page {
+    padding: 0;
+  }
 
-.clm-role-card {
-  background: #ffffff;
-  border: 1px solid #dce2e8;
-  border-radius: 6px;
-  padding: 15px 16px;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 12px;
-  transition: border-color 0.15s, box-shadow 0.15s;
-}
+  .ued-auth-top-banner {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 14px 18px;
+  }
 
-.clm-role-card:hover {
-  border-color: #245f91;
-  box-shadow: 0 4px 14px rgba(36, 95, 145, 0.1);
-}
+  .ued-auth-banner-title {
+    font-size: 20px;
+  }
 
-.clm-role-card-head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-.clm-role-card h3 {
-  margin: 0;
-  font-size: 15px;
-  color: #074c7c;
-}
-
-.clm-role-card p {
-  margin: 6px 0 0;
-  font-size: 13px;
-  color: #52616f;
-  line-height: 1.5;
-}
-
-.clm-role-cred {
-  background: #f8fafc;
-  border: 1px dashed #cbd5e1;
-  border-radius: 4px;
-  padding: 7px 10px;
-  font-size: 12px;
-  color: #334155;
-  line-height: 1.55;
-}
-
-.clm-role-cred code {
-  font-family: Consolas, monospace;
-  font-weight: 700;
-  color: #074c7c;
-}
-
-.clm-role-card-actions {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.clm-role-card-actions .ui-button {
-  flex: 1;
-}
-
-.clm-login-footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 10px;
-  padding: 13px 26px;
-  background: #e9eff5;
-  border-top: 1px solid #d6e0e7;
-  color: #475569;
-  font-size: 13px;
-}
-
-@media (max-width: 920px) {
-  .clm-login-grid {
+  .ued-auth-card {
     grid-template-columns: 1fr;
   }
 
-  .clm-login-status-box {
-    align-items: flex-start;
-    text-align: left;
+  .ued-auth-hero {
+    padding: 28px 24px;
+  }
+
+  .ued-auth-form-pane {
+    padding: 28px 24px;
   }
 }

@@ -9,6 +9,7 @@ import PartnerRoutes from "./PartnerRoutes";
 
 import RoleGuard from "./RoleGuard";
 import LoginPage from "../pages/auth/LoginPage";
+import StaffPortalPage from "../pages/portal/StaffPortalPage";
 
 import { useAuth } from "../hooks/useAuth";
 import { ROLE_HOME } from "../constants/roles";
@@ -17,7 +18,10 @@ export default function AppRoutes() {
   const { user, clearSession } = useAuth();
   const navigate = useNavigate();
 
-  const home = user ? ROLE_HOME[user.role] : "/login";
+  const home =
+    !user ? "/login"
+    : user.role === "partner" ? "/partner"
+    : "/portal";
 
   function handleLogout() {
     clearSession();
@@ -31,11 +35,16 @@ export default function AppRoutes() {
       <Route path='/login' element={<LoginPage />} />
 
       <Route
+        path='/portal'
+        element={<StaffPortalPage onLogout={handleLogout} />}
+      />
+
+      <Route
         path='/admin/*'
         element={
-          <RoleGuard role='admin' allowDemo>
+          <RoleGuard role='admin'>
             <AdminRoutes
-              key={user?.id ?? "demo-admin"}
+              key={user?.id ?? "auth-admin"}
               onLogout={handleLogout}
             />
           </RoleGuard>
@@ -45,9 +54,9 @@ export default function AppRoutes() {
       <Route
         path='/creator/*'
         element={
-          <RoleGuard role='creator' allowDemo>
+          <RoleGuard role='creator'>
             <CreatorRoutes
-              key={user?.id ?? "demo-creator"}
+              key={user?.id ?? "auth-creator"}
               onLogout={handleLogout}
             />
           </RoleGuard>
@@ -57,9 +66,9 @@ export default function AppRoutes() {
       <Route
         path='/reviewer/*'
         element={
-          <RoleGuard role='reviewer' allowDemo>
+          <RoleGuard role='reviewer'>
             <ReviewerRoutes
-              key={user?.id ?? "demo-reviewer"}
+              key={user?.id ?? "auth-reviewer"}
               userName={user?.name}
               onLogout={handleLogout}
             />
@@ -70,9 +79,9 @@ export default function AppRoutes() {
       <Route
         path='/approver/*'
         element={
-          <RoleGuard role='approver' allowDemo>
+          <RoleGuard role='approver'>
             <ApproverRoutes
-              key={user?.id ?? "demo-approver"}
+              key={user?.id ?? "auth-approver"}
               userName={user?.name}
               onLogout={handleLogout}
             />
@@ -83,9 +92,9 @@ export default function AppRoutes() {
       <Route
         path='/manager/*'
         element={
-          <RoleGuard role='manager' allowDemo>
+          <RoleGuard role='manager'>
             <ManagerRoutes
-              key={user?.id ?? "demo-manager"}
+              key={user?.id ?? "auth-manager"}
               userName={user?.name}
               onLogout={handleLogout}
             />

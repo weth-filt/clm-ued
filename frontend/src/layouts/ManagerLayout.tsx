@@ -37,7 +37,7 @@ export default function ManagerLayout({ onLogout }: ManagerLayoutProps) {
         homeTo: "/manager",
         accountName: userName,
         onLogout,
-        leadingAction: <Link to='/manager'>Trang chủ chức năng</Link>,
+        leadingAction: <Link to='/portal'>Trang cán bộ</Link>,
       }}
     />
   );

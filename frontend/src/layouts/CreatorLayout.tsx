@@ -41,7 +41,7 @@ export default function CreatorLayout({ onLogout }: { onLogout?: () => void }) {
         accountName: userName,
         onLogout,
 
-        leadingAction: <Link to='/creator'>Trang chủ chức năng</Link>,
+        leadingAction: <Link to='/portal'>Trang cán bộ</Link>,
       }}
     />
   );

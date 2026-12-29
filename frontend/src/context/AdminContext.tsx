@@ -119,6 +119,56 @@ const FALLBACK_POLICY: Record<AssignableRole, RolePermissionPolicy> = {
   },
 };
 
+const CLOUD_SNAPSHOT_KEY = "clm_cloud_admin_snapshot_v2";
+const CLOUD_PASSWORDS_KEY = "clm_cloud_account_passwords_v2";
+
+export function readCloudDemoSnapshot(): AdminAccountsSnapshot | null {
+  try {
+    const raw = localStorage.getItem(CLOUD_SNAPSHOT_KEY);
+    if (!raw) return null;
+    return JSON.parse(raw) as AdminAccountsSnapshot;
+  } catch {
+    return null;
+  }
+}
+
+export function writeCloudDemoSnapshot(snap: AdminAccountsSnapshot): void {
+  try {
+    localStorage.setItem(CLOUD_SNAPSHOT_KEY, JSON.stringify(snap));
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+export function readCloudDemoPasswords(): Record<string, string> {
+  try {
+    const raw = localStorage.getItem(CLOUD_PASSWORDS_KEY);
+    return raw ? (JSON.parse(raw) as Record<string, string>) : {};
+  } catch {
+    return {};
+  }
+}
+
+export function writeCloudDemoPassword(accountId: string, password: string): void {
+  try {
+    const map = readCloudDemoPasswords();
+    map[accountId] = password;
+    localStorage.setItem(CLOUD_PASSWORDS_KEY, JSON.stringify(map));
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+export function getOrCreateCloudDemoSnapshot(): AdminAccountsSnapshot {
+  const existing = readCloudDemoSnapshot();
+  if (existing && Array.isArray(existing.accounts) && existing.accounts.length > 0) {
+    return existing;
+  }
+  const fresh = createFallbackSnapshot();
+  writeCloudDemoSnapshot(fresh);
+  return fresh;
+}
+
 function createFallbackSnapshot(): AdminAccountsSnapshot {
   const now = new Date().toISOString();
   const allUnitIds = FALLBACK_DEPARTMENTS.map((d) => d.id);
@@ -306,7 +356,7 @@ const AdminContext = createContext<AdminContextValue | null>(null);
 
 export function AdminProvider({ children }: { children: ReactNode }) {
   const [snapshot, setSnapshot] = useState<AdminAccountsSnapshot>(() =>
-    createFallbackSnapshot(),
+    getOrCreateCloudDemoSnapshot(),
   );
   const [loading, setLoading] = useState(true);
   const [isLiveBackend, setIsLiveBackend] = useState(false);
@@ -370,8 +420,9 @@ export function AdminProvider({ children }: { children: ReactNode }) {
     const basicPerms =
       snapshot.permissionPolicy[payload.assignedRole]?.basic.map((p) => p.id) ??
       [];
+    const newId = `demo-acc-${Date.now()}`;
     const newAcc: AdminManagedAccount = {
-      id: `demo-acc-${Date.now()}`,
+      id: newId,
       employeeCode: payload.employeeCode,
       fullName: payload.fullName,
       username: payload.username,
@@ -383,7 +434,7 @@ export function AdminProvider({ children }: { children: ReactNode }) {
       status: payload.status,
       hasPassword: true,
       assignment: {
-        staffId: `demo-acc-${Date.now()}`,
+        staffId: newId,
         assignedRole: payload.assignedRole,
         active: payload.assignedRole !== "unassigned",
         roleLocked: true,
@@ -398,23 +449,28 @@ export function AdminProvider({ children }: { children: ReactNode }) {
         ...(payload.extraPermissions ?? []),
       ],
     };
-    setSnapshot((prev) => ({
-      ...prev,
-      accounts: [newAcc, ...prev.accounts],
-      events: [
-        pushLocalEvent(
-          `${newAcc.fullName} (${newAcc.employeeCode})`,
-          "Tạo tài khoản",
-          "—",
-          ADMIN_ROLE_LABELS[payload.assignedRole],
-          payload.reason || "Khởi tạo tài khoản trên giao diện Cloud Demo",
-        ),
-        ...prev.events,
-      ],
-    }));
+    writeCloudDemoPassword(newId, payload.password);
+    setSnapshot((prev) => {
+      const next = {
+        ...prev,
+        accounts: [newAcc, ...prev.accounts],
+        events: [
+          pushLocalEvent(
+            `${newAcc.fullName} (${newAcc.employeeCode})`,
+            "Tạo tài khoản",
+            "—",
+            ADMIN_ROLE_LABELS[payload.assignedRole],
+            payload.reason || "Khởi tạo tài khoản từ cổng Quản trị hệ thống",
+          ),
+          ...prev.events,
+        ],
+      };
+      writeCloudDemoSnapshot(next);
+      return next;
+    });
     setNotice({
       type: "success",
-      text: "Đã tạo tài khoản (Chế độ Cloud Demo).",
+      text: "Đã tạo tài khoản mới thành công.",
     });
   }
 
@@ -431,34 +487,41 @@ export function AdminProvider({ children }: { children: ReactNode }) {
         ? { id: "external", name: "Đối tác bên ngoài" }
         : snapshot.departments.find((d) => d.id === payload.unitId) ??
           snapshot.departments[0];
-    setSnapshot((prev) => ({
-      ...prev,
-      accounts: prev.accounts.map((acc) =>
-        acc.id === id
-          ? {
-              ...acc,
-              employeeCode: payload.employeeCode,
-              fullName: payload.fullName,
-              username: payload.username,
-              email: payload.email,
-              phone: payload.phone ?? "",
-              kind: payload.kind,
-              unitId: unit.id,
-              unitName: unit.name,
-            }
-          : acc,
-      ),
-      events: [
-        pushLocalEvent(
-          `${payload.fullName} (${payload.employeeCode})`,
-          "Sửa thông tin tài khoản",
-          id,
-          payload.fullName,
-          payload.reason || "Cập nhật hồ sơ tài khoản",
+    if (payload.password) {
+      writeCloudDemoPassword(id, payload.password);
+    }
+    setSnapshot((prev) => {
+      const next = {
+        ...prev,
+        accounts: prev.accounts.map((acc) =>
+          acc.id === id
+            ? {
+                ...acc,
+                employeeCode: payload.employeeCode,
+                fullName: payload.fullName,
+                username: payload.username,
+                email: payload.email,
+                phone: payload.phone ?? "",
+                kind: payload.kind,
+                unitId: unit.id,
+                unitName: unit.name,
+              }
+            : acc,
         ),
-        ...prev.events,
-      ],
-    }));
+        events: [
+          pushLocalEvent(
+            `${payload.fullName} (${payload.employeeCode})`,
+            "Sửa thông tin tài khoản",
+            id,
+            payload.fullName,
+            payload.reason || "Cập nhật hồ sơ tài khoản",
+          ),
+          ...prev.events,
+        ],
+      };
+      writeCloudDemoSnapshot(next);
+      return next;
+    });
     setNotice({ type: "success", text: "Đã lưu thay đổi thông tin tài khoản." });
   }
 
@@ -476,31 +539,40 @@ export function AdminProvider({ children }: { children: ReactNode }) {
 
     const target = snapshot.accounts.find((a) => a.id === id);
     if (!target) return;
-    setSnapshot((prev) => ({
-      ...prev,
-      accounts:
-        action === "delete"
-          ? prev.accounts.filter((a) => a.id !== id)
-          : prev.accounts.map((a) =>
-              a.id === id
-                ? { ...a, status: action === "lock" ? "locked" : "active" }
-                : a,
-            ),
-      events: [
-        pushLocalEvent(
-          `${target.fullName} (${target.employeeCode})`,
-          action === "lock"
-            ? "Khóa tài khoản"
-            : action === "unlock"
-              ? "Mở khóa tài khoản"
-              : "Vô hiệu hóa tài khoản",
-          target.status,
-          action,
-          reason,
-        ),
-        ...prev.events,
-      ],
-    }));
+    setSnapshot((prev) => {
+      const next = {
+        ...prev,
+        accounts:
+          action === "delete"
+            ? prev.accounts.filter((a) => a.id !== id)
+            : prev.accounts.map((a) =>
+                a.id === id
+                  ? {
+                      ...a,
+                      status: (action === "lock" ? "locked" : "active") as
+                        | "active"
+                        | "locked",
+                    }
+                  : a,
+              ),
+        events: [
+          pushLocalEvent(
+            `${target.fullName} (${target.employeeCode})`,
+            action === "lock"
+              ? "Khóa tài khoản"
+              : action === "unlock"
+                ? "Mở khóa tài khoản"
+                : "Vô hiệu hóa tài khoản",
+            target.status,
+            action,
+            reason,
+          ),
+          ...prev.events,
+        ],
+      };
+      writeCloudDemoSnapshot(next);
+      return next;
+    });
     setNotice({ type: "success", text: "Đã thực hiện thao tác tài khoản." });
   }
 
@@ -518,41 +590,45 @@ export function AdminProvider({ children }: { children: ReactNode }) {
     const nextRole = payload.active ? payload.assignedRole : "unassigned";
     const basicPerms =
       snapshot.permissionPolicy[nextRole]?.basic.map((p) => p.id) ?? [];
-    setSnapshot((prev) => ({
-      ...prev,
-      accounts: prev.accounts.map((a) =>
-        a.id === id
-          ? {
-              ...a,
-              assignment: {
-                staffId: id,
-                assignedRole: nextRole,
-                active: payload.active && nextRole !== "unassigned",
-                roleLocked: true,
-                assignedBy: prev.adminName,
-                assignedAt: new Date().toISOString(),
-                unitIds: payload.unitIds,
-                categories: payload.categories,
-                extraPermissions: payload.extraPermissions,
-                note: payload.reason,
-              },
-              effectivePermissions: payload.active
-                ? [...basicPerms, ...payload.extraPermissions]
-                : [],
-            }
-          : a,
-      ),
-      events: [
-        pushLocalEvent(
-          `${target.fullName} (${target.employeeCode})`,
-          payload.active ? "Cấp / thay đổi quyền" : "Thu hồi quyền",
-          ADMIN_ROLE_LABELS[prevRole],
-          ADMIN_ROLE_LABELS[nextRole],
-          payload.reason,
+    setSnapshot((prev) => {
+      const next = {
+        ...prev,
+        accounts: prev.accounts.map((a) =>
+          a.id === id
+            ? {
+                ...a,
+                assignment: {
+                  staffId: id,
+                  assignedRole: nextRole,
+                  active: payload.active && nextRole !== "unassigned",
+                  roleLocked: true,
+                  assignedBy: prev.adminName,
+                  assignedAt: new Date().toISOString(),
+                  unitIds: payload.unitIds,
+                  categories: payload.categories,
+                  extraPermissions: payload.extraPermissions,
+                  note: payload.reason,
+                },
+                effectivePermissions: payload.active
+                  ? [...basicPerms, ...payload.extraPermissions]
+                  : [],
+              }
+            : a,
         ),
-        ...prev.events,
-      ],
-    }));
+        events: [
+          pushLocalEvent(
+            `${target.fullName} (${target.employeeCode})`,
+            payload.active ? "Cấp / thay đổi quyền" : "Thu hồi quyền",
+            ADMIN_ROLE_LABELS[prevRole],
+            ADMIN_ROLE_LABELS[nextRole],
+            payload.reason,
+          ),
+          ...prev.events,
+        ],
+      };
+      writeCloudDemoSnapshot(next);
+      return next;
+    });
     setNotice({ type: "success", text: "Đã lưu phân quyền sử dụng CLM." });
   }
 
@@ -578,19 +654,23 @@ export function AdminProvider({ children }: { children: ReactNode }) {
       return;
     }
 
-    setSnapshot((prev) => ({
-      ...prev,
-      leadershipStatus: prev.leadershipStatus
-        ? {
-            ...prev.leadershipStatus,
-            ...patchPayload,
-            updatedAt: new Date().toISOString(),
-          }
-        : undefined,
-    }));
+    setSnapshot((prev) => {
+      const next = {
+        ...prev,
+        leadershipStatus: prev.leadershipStatus
+          ? {
+              ...prev.leadershipStatus,
+              ...patchPayload,
+              updatedAt: new Date().toISOString(),
+            }
+          : undefined,
+      };
+      writeCloudDemoSnapshot(next);
+      return next;
+    });
     setNotice({
       type: "success",
-      text: "Đã cập nhật trạng thái Ban Giám hiệu (Cloud Demo).",
+      text: "Đã cập nhật trạng thái công tác & ủy quyền Ban Giám hiệu.",
     });
   }
 

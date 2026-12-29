@@ -50,6 +50,8 @@ export default function AdminPermissionsPage() {
 
   return (
     <div>
+      <div className='ad-section-banner'>Phân quyền sử dụng CLM</div>
+
       {notice && (
         <div
           className={`ad-notice ${notice.type}`}
