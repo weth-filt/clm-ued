@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import logo from "../../assets/logos/logo.jpg";
 
 interface HeaderProps {
-  variant?: "creator" | "reviewer" | "approver" | "manager" | "partner";
+  variant?: "creator" | "reviewer" | "approver" | "manager" | "partner" | "admin";
 
   home: string;
 }
@@ -15,6 +15,7 @@ export default function Header({ variant = "creator", home }: HeaderProps) {
     approver: "ap",
     manager: "mg",
     partner: "pt",
+    admin: "ad",
   }[variant];
 
   return (

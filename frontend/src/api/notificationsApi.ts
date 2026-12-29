@@ -1,3 +1,13 @@
-// TODO: API thông báo.
-// Tệp giữ chỗ để triển khai sau, chưa chứa nghiệp vụ.
-export {};
+import { apiRequest } from "./http";
+
+export function markAllNotificationsRead() {
+  return apiRequest<{ success: boolean }>("/api/notifications/read-all", {
+    method: "POST",
+  });
+}
+
+export function markNotificationRead(id: string) {
+  return apiRequest<{ success: boolean }>(`/api/notifications/${id}/read`, {
+    method: "PATCH",
+  });
+}

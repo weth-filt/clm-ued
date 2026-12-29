@@ -1,0 +1,377 @@
+/* ==============================
+   ADMIN PORTAL LAYOUT & PAGES
+============================== */
+
+.ad-app {
+  width: calc(100% - 40px);
+  margin: 20px auto;
+  border: 1px solid #d6e0e7;
+  background: #f4f6f9;
+  color: #243746;
+  font: 15px/1.55 Arial, sans-serif;
+}
+
+.ad-app,
+.ad-app * {
+  box-sizing: border-box;
+}
+
+.ad-app a {
+  text-decoration: none;
+}
+
+.ad-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 20px;
+  padding: 18px 24px;
+  background: #074c7c;
+  color: white;
+}
+
+.ad-brand {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+
+.ad-logo {
+  width: 68px;
+  height: 68px;
+  object-fit: contain;
+  border-radius: 6px;
+  background: white;
+  padding: 4px;
+}
+
+.ad-brand-text {
+  display: grid;
+  gap: 3px;
+}
+
+.ad-brand-text strong {
+  font-size: 20px;
+}
+
+.ad-brand-text span,
+.ad-brand-text small {
+  font-size: 12px;
+}
+
+.ad-identity {
+  text-align: right;
+}
+
+.ad-identity h2 {
+  margin: 0;
+  font-size: 22px;
+}
+
+.ad-identity p {
+  margin: 4px 0 0;
+  color: #e2eff8;
+  font-size: 14px;
+}
+
+.ad-subnav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 10px 24px;
+  background: #ffffff;
+  border-bottom: 1px solid #dce2e8;
+}
+
+.ad-subnav-tabs {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ad-tab-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: 5px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #344454;
+  border: 1px solid transparent;
+}
+
+.ad-tab-link:hover {
+  background: #f0f5fa;
+  color: #074c7c;
+}
+
+.ad-tab-link.active {
+  background: #e1edfa;
+  color: #074c7c;
+  border-color: #b7d4ee;
+}
+
+.ad-main {
+  padding: 22px 26px;
+}
+
+.ad-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 13px 24px;
+  background: #e9eff5;
+  border-top: 1px solid #d6e0e7;
+  color: #475569;
+  font-size: 13px;
+}
+
+.ad-page-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-bottom: 18px;
+}
+
+.ad-page-head h1 {
+  margin: 0;
+  font-size: 23px;
+  color: #074c7c;
+}
+
+.ad-page-head p {
+  margin: 4px 0 0;
+  color: #52616f;
+  font-size: 14px;
+}
+
+.ad-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
+  gap: 14px;
+  margin-bottom: 20px;
+}
+
+.ad-stat-card {
+  background: #ffffff;
+  border: 1px solid #dce2e8;
+  border-radius: 6px;
+  padding: 16px 18px;
+}
+
+.ad-stat-card span {
+  display: block;
+  font-size: 13px;
+  color: #64748b;
+  font-weight: 600;
+}
+
+.ad-stat-card strong {
+  display: block;
+  margin-top: 6px;
+  font-size: 26px;
+  color: #074c7c;
+}
+
+.ad-stat-card small {
+  display: block;
+  margin-top: 4px;
+  font-size: 12.5px;
+  color: #52616f;
+}
+
+.ad-bgh-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 14px;
+}
+
+.ad-bgh-item {
+  border: 1px solid #dce2e8;
+  border-radius: 6px;
+  padding: 15px 16px;
+  background: #f8fafc;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.ad-group-row td {
+  background: #e7f0f7 !important;
+  color: #074c7c !important;
+  font-weight: 700;
+  padding: 10px 16px !important;
+}
+
+.ad-row-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  position: relative;
+}
+
+.ad-action-divider {
+  width: 1px;
+  height: 22px;
+  background: #cbd5e1;
+}
+
+.ad-dropdown-wrap {
+  position: relative;
+  display: inline-block;
+}
+
+.ad-dropdown-menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 5px);
+  z-index: 40;
+  min-width: 185px;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  box-shadow: 0 10px 26px rgba(15, 38, 64, 0.16);
+  padding: 5px;
+}
+
+.ad-dropdown-item {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 8px 11px;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: #243746;
+  font-size: 13.5px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.ad-dropdown-item:hover {
+  background: #eff6ff;
+  color: #074c7c;
+}
+
+.ad-dropdown-item.danger {
+  color: #b42318;
+}
+
+.ad-dropdown-item.danger:hover {
+  background: #fff1f2;
+}
+
+.ad-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgba(15, 32, 52, 0.52);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+}
+
+.ad-modal-box {
+  width: min(820px, 100%);
+  max-height: 90vh;
+  overflow-y: auto;
+  background: #ffffff;
+  border-radius: 7px;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.25);
+}
+
+.ad-modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 15px 20px;
+  background: #074c7c;
+  color: #ffffff;
+}
+
+.ad-modal-head h2 {
+  margin: 0;
+  font-size: 16.5px;
+}
+
+.ad-modal-body {
+  padding: 20px;
+}
+
+.ad-form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 12px 16px;
+}
+
+.ad-scope-columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 14px;
+  margin-top: 10px;
+}
+
+.ad-scope-box {
+  border: 1px solid #dce2e8;
+  border-radius: 5px;
+  padding: 12px 14px;
+  background: #f8fafc;
+  max-height: 220px;
+  overflow-y: auto;
+}
+
+.ad-check-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 4px 0;
+  font-size: 13.5px;
+  color: #334155;
+  cursor: pointer;
+}
+
+.ad-notice {
+  margin-bottom: 14px;
+  padding: 11px 14px;
+  border-radius: 5px;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.ad-notice.success {
+  background: #def3e5;
+  color: #187542;
+  border: 1px solid #b7e4c7;
+}
+
+.ad-notice.error {
+  background: #ffe2df;
+  color: #b42318;
+  border: 1px solid #f5c2c7;
+}
+
+@media (max-width: 720px) {
+  .ad-app {
+    width: calc(100% - 16px);
+    margin: 8px auto;
+  }
+
+  .ad-main {
+    padding: 16px;
+  }
+
+  .ad-identity {
+    text-align: left;
+  }
+}

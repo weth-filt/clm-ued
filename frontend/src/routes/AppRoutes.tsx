@@ -1,5 +1,6 @@
 import { Navigate, Route, Routes, useNavigate } from "react-router-dom";
 
+import AdminRoutes from "./AdminRoutes";
 import CreatorRoutes from "./CreatorRoutes";
 import ReviewerRoutes from "./ReviewerRoutes";
 import ApproverRoutes from "./ApproverRoutes";
@@ -7,63 +8,20 @@ import ManagerRoutes from "./ManagerRoutes";
 import PartnerRoutes from "./PartnerRoutes";
 
 import RoleGuard from "./RoleGuard";
-
 import LoginPage from "../pages/auth/LoginPage";
-import Card from "../components/ui/Card";
 
 import { useAuth } from "../hooks/useAuth";
-
-import {
-  ROLES,
-  ROLE_HOME,
-  ROLE_LABEL,
-  type UserRole,
-} from "../constants/roles";
-
-function RolePending({
-  role,
-  onLogout,
-}: {
-  role: UserRole;
-  onLogout: () => void;
-}) {
-  return (
-    <main
-      style={{
-        maxWidth: 720,
-        margin: "48px auto",
-        padding: 16,
-      }}>
-      <Card variant='shared' title={ROLE_LABEL[role]}>
-        <p>Giao diện của vai trò này đang được triển khai.</p>
-
-        <button
-          type='button'
-          className='ui-button ui-button-secondary'
-          onClick={onLogout}>
-          Đăng xuất khỏi giao diện
-        </button>
-      </Card>
-    </main>
-  );
-}
+import { ROLE_HOME } from "../constants/roles";
 
 export default function AppRoutes() {
-  const { user, demoMode, clearSession } = useAuth();
-
+  const { user, clearSession } = useAuth();
   const navigate = useNavigate();
 
-  const home =
-    user ? ROLE_HOME[user.role]
-    : demoMode ? "/creator"
-    : "/login";
+  const home = user ? ROLE_HOME[user.role] : "/login";
 
   function handleLogout() {
     clearSession();
-
-    navigate("/login", {
-      replace: true,
-    });
+    navigate("/login", { replace: true });
   }
 
   return (
@@ -71,6 +29,18 @@ export default function AppRoutes() {
       <Route path='/' element={<Navigate to={home} replace />} />
 
       <Route path='/login' element={<LoginPage />} />
+
+      <Route
+        path='/admin/*'
+        element={
+          <RoleGuard role='admin' allowDemo>
+            <AdminRoutes
+              key={user?.id ?? "demo-admin"}
+              onLogout={handleLogout}
+            />
+          </RoleGuard>
+        }
+      />
 
       <Route
         path='/creator/*'
@@ -123,8 +93,6 @@ export default function AppRoutes() {
         }
       />
 
-      {/* Đối tác xác thực OTP riêng */}
-
       <Route
         path='/partner/*'
         element={
@@ -133,27 +101,6 @@ export default function AppRoutes() {
           : <PartnerRoutes />
         }
       />
-
-      {/* Các vai trò chưa triển khai */}
-
-      {ROLES.filter(
-        (role) =>
-          role !== "creator" &&
-          role !== "reviewer" &&
-          role !== "approver" &&
-          role !== "manager" &&
-          role !== "partner",
-      ).map((role) => (
-        <Route
-          key={role}
-          path={ROLE_HOME[role] + "/*"}
-          element={
-            <RoleGuard role={role}>
-              <RolePending role={role} onLogout={handleLogout} />
-            </RoleGuard>
-          }
-        />
-      ))}
 
       <Route path='*' element={<Navigate to={home} replace />} />
     </Routes>

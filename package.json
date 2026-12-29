@@ -1,0 +1,14 @@
+{
+  "name": "clm-ued-unified",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Hệ thống Quản lý Vòng đời Hợp đồng CLM-UED hợp nhất (Frontend + Backend API + Kho HR HEMIS + Cổng Trường)",
+  "scripts": {
+    "setup": "node scripts/dev-all.mjs --install-only",
+    "dev": "node scripts/dev-all.mjs",
+    "dev:all": "node scripts/dev-all.mjs",
+    "start": "node scripts/dev-all.mjs",
+    "build": "node scripts/build-web.mjs",
+    "typecheck": "node scripts/build-web.mjs --typecheck-only"
+  }
+}

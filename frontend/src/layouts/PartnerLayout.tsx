@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import BaseLayout from "./BaseLayout";
 import Header from "../components/layout/Header";
 
+import { useAuth } from "../hooks/useAuth";
 import { usePartner } from "../context/PartnerContext";
 
 import "../styles/partner-workflow.css";
@@ -11,8 +12,15 @@ const systemName = "HỆ THỐNG DÀNH CHO ĐỐI TÁC – CLM – UED";
 
 export default function PartnerLayout() {
   const { contract, logout } = usePartner();
+  const { user, clearSession } = useAuth();
 
   const navigate = useNavigate();
+
+  function handlePartnerExit() {
+    logout();
+    clearSession();
+    navigate("/login", { replace: true });
+  }
 
   return (
     <BaseLayout
@@ -24,7 +32,11 @@ export default function PartnerLayout() {
           <div className='pt-identity'>
             <h2>Cổng thông tin Đối tác</h2>
 
-            <p>{contract?.info.organization ?? "Xác thực truy cập hợp đồng"}</p>
+            <p>
+              {contract?.info.organization ??
+                user?.name ??
+                "Xác thực truy cập hợp đồng"}
+            </p>
           </div>
         </div>
       }
@@ -41,17 +53,19 @@ export default function PartnerLayout() {
               <Link to='/partner/contracts'>Hợp đồng được chia sẻ</Link>
             ),
 
-            onLogout: () => {
-              logout();
-
-              navigate("/partner/verify", {
-                replace: true,
-              });
-            },
+            onLogout: handlePartnerExit,
           }
         : {
             systemName,
             homeTo: "/partner/verify",
+            accountLabel: user ? "Đối tác" : undefined,
+            accountName: user?.name,
+            leadingAction: (
+              <button type='button' onClick={handlePartnerExit}>
+                ← Cổng đăng nhập chung
+              </button>
+            ),
+            onLogout: user ? handlePartnerExit : undefined,
           }
       }
     />

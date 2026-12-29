@@ -3,6 +3,9 @@ node_modules/
 .env.*
 !.env.example
 dist/
+frontend/dist/
 build/
 coverage/
 *.log
+backend/data/
+backend/external-hr-store/data/

@@ -43,6 +43,12 @@ const classes = {
     header: "pt-header",
     main: "pt-main",
   },
+
+  admin: {
+    root: "ad-app",
+    header: "ad-header",
+    main: "ad-main",
+  },
 };
 
 interface BaseLayoutProps {

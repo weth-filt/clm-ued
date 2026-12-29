@@ -1,3 +1,5 @@
+import { Link } from "react-router-dom";
+
 import Header from "../components/layout/Header";
 import BaseLayout from "./BaseLayout";
 
@@ -39,13 +41,7 @@ export default function CreatorLayout({ onLogout }: { onLogout?: () => void }) {
         accountName: userName,
         onLogout,
 
-        leadingAction: (
-          <button
-            type='button'
-            onClick={() => alert("Chưa cấu hình đường dẫn trang cán bộ.")}>
-            Trang cán bộ
-          </button>
-        ),
+        leadingAction: <Link to='/creator'>Trang chủ chức năng</Link>,
       }}
     />
   );

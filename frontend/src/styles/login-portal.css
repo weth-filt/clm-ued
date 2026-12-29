@@ -1,0 +1,277 @@
+.clm-login-shell {
+  width: min(1240px, calc(100% - 32px));
+  margin: 20px auto 36px;
+  border: 1px solid #d6e0e7;
+  background: #f4f6f9;
+  color: #243746;
+  font: 15px/1.55 Arial, sans-serif;
+  border-radius: 6px;
+  overflow: hidden;
+  box-shadow: 0 8px 28px rgba(15, 38, 64, 0.06);
+}
+
+.clm-login-shell,
+.clm-login-shell * {
+  box-sizing: border-box;
+}
+
+.clm-login-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding: 18px 26px;
+  background: #074c7c;
+  color: #ffffff;
+}
+
+.clm-login-brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.clm-login-logo {
+  width: 66px;
+  height: 66px;
+  object-fit: contain;
+  border-radius: 6px;
+  background: #ffffff;
+  padding: 4px;
+}
+
+.clm-login-brand-text {
+  display: grid;
+  gap: 2px;
+}
+
+.clm-login-brand-text span {
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  color: #dbeafe;
+}
+
+.clm-login-brand-text strong {
+  font-size: 20px;
+}
+
+.clm-login-brand-text small {
+  font-size: 12px;
+  color: #e2eff8;
+}
+
+.clm-login-status-box {
+  text-align: right;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+}
+
+.clm-login-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+}
+
+.clm-login-status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #4ade80;
+}
+
+.clm-login-status-dot.offline {
+  background: #fbbf24;
+}
+
+.clm-login-subbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 10px 26px;
+  background: #236796;
+  color: #ffffff;
+  font-size: 13px;
+}
+
+.clm-login-subbar-links {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.clm-login-subbar-links a {
+  color: #ffffff;
+  text-decoration: underline;
+  font-weight: 600;
+}
+
+.clm-login-grid {
+  display: grid;
+  grid-template-columns: minmax(320px, 410px) 1fr;
+  gap: 22px;
+  padding: 24px 26px;
+  align-items: start;
+}
+
+.clm-login-error {
+  margin-bottom: 14px;
+  padding: 11px 13px;
+  border-radius: 5px;
+  border: 1px solid #f5c2c7;
+  background: #fff1f2;
+  color: #b42318;
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+
+.clm-login-password-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.clm-login-password-wrap .ui-input {
+  padding-right: 64px;
+}
+
+.clm-login-toggle-pw {
+  position: absolute;
+  right: 8px;
+  padding: 4px 9px;
+  border: 1px solid #cbd5e1;
+  border-radius: 4px;
+  background: #f8fafc;
+  color: #245f91;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.clm-login-divider {
+  margin: 18px 0 14px;
+  border: 0;
+  border-top: 1px solid #e2e8f0;
+}
+
+.clm-login-extra-links {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 13.5px;
+}
+
+.clm-login-extra-links a {
+  color: #245f91;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.clm-login-extra-links a:hover {
+  text-decoration: underline;
+}
+
+.clm-role-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(245px, 1fr));
+  gap: 14px;
+}
+
+.clm-role-card {
+  background: #ffffff;
+  border: 1px solid #dce2e8;
+  border-radius: 6px;
+  padding: 15px 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.clm-role-card:hover {
+  border-color: #245f91;
+  box-shadow: 0 4px 14px rgba(36, 95, 145, 0.1);
+}
+
+.clm-role-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.clm-role-card h3 {
+  margin: 0;
+  font-size: 15px;
+  color: #074c7c;
+}
+
+.clm-role-card p {
+  margin: 6px 0 0;
+  font-size: 13px;
+  color: #52616f;
+  line-height: 1.5;
+}
+
+.clm-role-cred {
+  background: #f8fafc;
+  border: 1px dashed #cbd5e1;
+  border-radius: 4px;
+  padding: 7px 10px;
+  font-size: 12px;
+  color: #334155;
+  line-height: 1.55;
+}
+
+.clm-role-cred code {
+  font-family: Consolas, monospace;
+  font-weight: 700;
+  color: #074c7c;
+}
+
+.clm-role-card-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.clm-role-card-actions .ui-button {
+  flex: 1;
+}
+
+.clm-login-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 13px 26px;
+  background: #e9eff5;
+  border-top: 1px solid #d6e0e7;
+  color: #475569;
+  font-size: 13px;
+}
+
+@media (max-width: 920px) {
+  .clm-login-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .clm-login-status-box {
+    align-items: flex-start;
+    text-align: left;
+  }
+}
